@@ -1,0 +1,344 @@
+#!/bin/bash
+# Machines that are saved and brought back, by virtax's own commands.
+#
+#   tests/saved put        makes four machines, each with something to lose, and hibernates them
+#   tests/saved wake       wakes them and says what each still has
+#   tests/saved rounds N   hibernates and wakes them N times, with the time of each (80 without N)
+#   tests/saved restarts N restarts the server N times with the machines hibernated, and wakes them after each (as root);
+#                          without N it says how far that is
+#   tests/saved clear      removes them
+#
+# Restart the server between put and wake: that is the case that PVM, as it is
+# published, cannot do, and that Mangrove's patches to it are for.
+#
+#   plain   a counter and a note
+#   spare   three more processors, given right before it is hibernated, so that it has not started them yet
+#   cs      a 32-bit program that runs all the time
+#   tls     the same, with thread-local storage
+#
+# virtax keeps a layer of a machine's disk for each hibernation, and each layer
+# holds 128 MiB of its pool whatever was written. It gives a disk no more once
+# the pool is down to 16 GiB, and the hibernation then waits. The 64 GiB pool of
+# a single node has room for about 90 rounds of these four machines; clear gives
+# it all back.
+#
+# It needs vx, jq and gcc, and the cluster's VIRTAX_API and VIRTAX_API_KEY in
+# the environment, as "mangrove status" prints them.
+set -uo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+state=${SAVED_STATE:-/var/tmp/mangrove-saved}
+image=${SAVED_IMAGE:-docker.io/library/busybox:1.37}
+failures=0
+
+say() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*"; }
+ok() { say "ok: $*"; }
+failed() { say "FAILED: $*"; failures=$((failures + 1)); }
+figure() { printf 'figure: %s %s\n' "$1" "$2" | tee -a "$state/figures"; }
+now() { date +%s%3N; }
+# One line of what a command answered, for a log.
+line() { tr '\n' ' ' | sed 's/\x1b\[[0-9;]*[A-Za-z]//g; s/│//g; s/  */ /g; s/^ //; s/ $//' | cut -c1-300; }
+# In machine M, with an end: a guest whose time stands still answers nothing.
+in_m() {
+	local m=$1
+	shift
+	timeout "${PATIENCE:-30}" vx machine exec "$m" -- sh -c "$*" </dev/null
+}
+id_of() { cat "$state/$1" 2>/dev/null; }
+names="plain spare cs tls"
+
+for tool in vx jq gcc; do
+	command -v $tool >/dev/null || { echo "saved: $tool is not here" >&2; exit 2; }
+done
+
+# make NAME [create's options...]: a running machine with a counter and a note in it.
+make() {
+	local name=$1 disk id
+	shift
+	disk=$(vx --json disk from-image "$image" --architecture x86-64 --name "saved-$name" | jq -r '.id // empty')
+	[ -n "$disk" ] && vx disk wait "$disk" >/dev/null || { failed "no disk for $name"; return 1; }
+	id=$(vx --json machine create "$disk" --name "saved-$name" "$@" --wait -- httpd -f -p 8080 | jq -r '.id // empty')
+	[ -n "$id" ] || { failed "no machine $name"; return 1; }
+	echo "$id" >"$state/$name"
+	in_m "$id" 'nohup sh -c "i=0; while true; do i=\$((i+1)); echo \$i > /tmp/count; sleep 1; done" >/dev/null 2>&1 & echo kept > /tmp/note; sleep 2; cat /tmp/count' >/dev/null ||
+		{ failed "no counter in $name"; return 1; }
+	ok "machine $name is $id"
+}
+
+# A 32-bit program in machine NAME, which is its only work.
+program() {
+	local name=$1 m
+	shift
+	m=$(id_of "$name")
+	gcc -m32 -nostdlib -static "$@" -o "$state/$name.bin" "$here/thirtytwo.S" || { failed "thirtytwo.S is not built"; return 1; }
+	vx machine fs write "$m" /thirtytwo --mode 755 --input "$state/$name.bin" >/dev/null || { failed "the program is not written into $name"; return 1; }
+	in_m "$m" 'nohup sh -c "/thirtytwo >/tmp/dots 2>/tmp/said; echo \$? >/tmp/ended" >/dev/null 2>&1 & sleep 2; [ -s /tmp/dots ] && [ ! -e /tmp/ended ]' ||
+		{ failed "the 32-bit program does not run in $name: $(in_m "$m" 'cat /tmp/said /tmp/ended' 2>&1 | line)"; return 1; }
+	ok "a 32-bit program runs in $name"
+}
+
+# Hibernates machine NAME and prints the milliseconds that took; what virtax said goes to $state/said.
+lie_down() {
+	local name=$1 m began
+	m=$(id_of "$name")
+	if [ "$name" = spare ]; then
+		# Back to one processor, then three more and no time to start them: they are put away as the VMM made them.
+		vx machine resize "$m" --cpus 1 >/dev/null 2>&1
+		for _ in 1 2 3 4 5 6 7 8 9 10; do
+			[ "$(in_m "$m" 'cat /sys/devices/system/cpu/online' 2>/dev/null)" = 0 ] && break
+			sleep 1
+		done
+		vx machine resize "$m" --cpus 4 >"$state/said" 2>&1 || return 1
+	fi
+	began=$(now)
+	# It takes a fraction of a second. One that virtax makes wait, as for room in its pool, is given two minutes.
+	timeout 120 vx machine hibernate "$m" --wait >"$state/said" 2>&1 || return 1
+	echo $(($(now) - began))
+}
+
+# Wakes machine NAME and prints the milliseconds that took. A wake that virtax keeps trying is given 30 s.
+get_up() {
+	local began code
+	began=$(now)
+	timeout 30 vx machine wake "$(id_of "$1")" --wait >"$state/said" 2>&1
+	code=$?
+	[ $code -ne 124 ] || echo "(virtax was still at it after 30 s)" >>"$state/said"
+	[ $code -eq 0 ] || return 1
+	echo $(($(now) - began))
+}
+
+put() {
+	local net name ms
+	[ ! -e "$state/plain" ] || { echo "saved: there are machines already; tests/saved clear removes them" >&2; exit 2; }
+	mkdir -p "$state"
+	: >"$state/figures"
+	net=$(vx --json network create --name saved | jq -r '.id // empty')
+	[ -n "$net" ] || { failed "no network"; return; }
+	echo "$net" >"$state/network"
+	make plain --net "eth0=$net" --cpus 1 --memory 1G
+	make spare --net "eth0=$net" --cpus 1 --most-cpus 4 --memory 1G
+	make cs --net "eth0=$net" --cpus 1 --memory 1G && program cs
+	make tls --net "eth0=$net" --cpus 1 --memory 1G && program tls -DTLS
+	for name in $names; do
+		[ -n "$(id_of "$name")" ] || continue
+		if ms=$(lie_down "$name"); then
+			ok "$name is hibernated, in $ms ms"
+		else
+			failed "$name is not hibernated: $(line <"$state/said")"
+		fi
+	done
+	cat /proc/sys/kernel/random/boot_id >"$state/boot"
+	date +%s >"$state/put"
+	uname -r >"$state/kernel"
+}
+
+# What machine NAME still has after a wake.
+still() {
+	local name=$1 m a b note online ended
+	m=$(id_of "$name")
+	a=$(in_m "$m" 'cat /tmp/count' 2>/dev/null)
+	sleep 3
+	b=$(in_m "$m" 'cat /tmp/count' 2>/dev/null)
+	note=$(in_m "$m" 'cat /tmp/note' 2>/dev/null)
+	if [ "$note" = kept ] && [[ "$a" =~ ^[0-9]+$ ]] && [[ "$b" =~ ^[0-9]+$ ]] && [ "$b" -gt "$a" ]; then
+		ok "$name: the note is kept and the counter goes on ($a -> $b)"
+	else
+		failed "$name: note ${note:-none}, counter ${a:-none} -> ${b:-none} in 3 s"
+	fi
+	case $name in
+	spare)
+		online=
+		for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15; do
+			online=$(in_m "$m" 'cat /sys/devices/system/cpu/online' 2>/dev/null)
+			[ "$online" = 0-3 ] && break
+			sleep 1
+		done
+		if [ "$online" = 0-3 ]; then
+			ok "spare: the processors it got right before it was hibernated are started now (online $online)"
+		else
+			failed "spare: online ${online:-unknown} 15 s after the wake, not 0-3"
+		fi
+		;;
+	cs | tls)
+		a=$(in_m "$m" 'wc -c < /tmp/dots' 2>/dev/null)
+		sleep 2
+		b=$(in_m "$m" 'wc -c < /tmp/dots' 2>/dev/null)
+		ended=$(in_m "$m" 'cat /tmp/ended' 2>/dev/null | line)
+		if [ -n "$ended" ]; then
+			failed "$name: its 32-bit program ended with $ended: $(in_m "$m" 'cat /tmp/said' 2>/dev/null | line)"
+		elif [[ "$a" =~ ^[0-9]+$ ]] && [[ "$b" =~ ^[0-9]+$ ]] && [ "$b" -gt "$a" ]; then
+			ok "$name: its 32-bit program runs on ($a -> $b dots)"
+		else
+			failed "$name: its 32-bit program has not ended, and writes nothing more (${a:-no} -> ${b:-no} dots in 2 s)"
+		fi
+		;;
+	esac
+}
+
+wake() {
+	local name ms away
+	[ -e "$state/plain" ] || { echo "saved: no machines; tests/saved put makes them" >&2; exit 2; }
+	away=$(($(date +%s) - $(cat "$state/put")))
+	if [ "$(cat /proc/sys/kernel/random/boot_id)" = "$(cat "$state/boot")" ]; then
+		say "the server was not restarted since put, $away s ago; kernel $(uname -r)"
+	else
+		say "the server was restarted since put, $away s ago; kernel $(cat "$state/kernel") then, $(uname -r) now"
+	fi
+	for name in $names; do
+		[ -n "$(id_of "$name")" ] || continue
+		if ms=$(get_up "$name"); then
+			ok "$name wakes, in $ms ms"
+			still "$name"
+		else
+			failed "$name does not wake: $(line <"$state/said")"
+		fi
+	done
+}
+
+# The room left in virtax's pool, in GiB.
+room() { vx --json node list 2>/dev/null | jq -r '[.members[] | select(.kind == "worker") | .poolFree] | add / 107374182.4 | floor / 10'; }
+
+# N times hibernate and wake for each machine; a line each in rounds.csv. It ends at a hibernation that is not
+# done, as that machine is then neither running nor hibernated.
+rounds() {
+	local n=${1:-80} round name down up before what
+	[ -e "$state/plain" ] || { echo "saved: no machines; tests/saved put makes them, and wake wakes them" >&2; exit 2; }
+	[ -s "$state/rounds.csv" ] || echo "round,machine,hibernate_ms,wake_ms,good" >"$state/rounds.csv"
+	for round in $(seq "$n"); do
+		for name in $names; do
+			down=$(lie_down "$name") || { failed "round $round: $name is not hibernated: $(line <"$state/said")"; break 2; }
+			up=$(get_up "$name") || { failed "round $round: $name does not wake: $(line <"$state/said")"; continue; }
+			before=$failures
+			still "$name" >"$state/last" 2>&1
+			grep FAILED "$state/last"
+			echo "$round,$name,$down,$up,$((failures == before))" >>"$state/rounds.csv"
+		done
+		[ $((round % 10)) -ne 0 ] || say "round $round of $n, $failures failed, $(room) GiB of the pool free"
+	done
+	for what in 3 4; do
+		awk -F, -v c=$what 'NR > 1 { print $c }' "$state/rounds.csv" | sort -n | awk -v c=$what '
+			{ v[NR] = $1 }
+			END {
+				if (!NR) exit
+				name = c == 3 ? "hibernate" : "wake"
+				printf "figure: %s_ms_median %d\nfigure: %s_ms_p95 %d\nfigure: %s_ms_most %d\n", name, v[int((NR + 1) / 2)], name, v[int(NR * 0.95 + 0.5)], name, v[NR]
+			}' | tee -a "$state/figures"
+	done
+	figure rounds "$(($(wc -l <"$state/rounds.csv") - 1))"
+	figure rounds_good "$(awk -F, 'NR > 1 && $5 == 1' "$state/rounds.csv" | wc -l)"
+}
+
+# The phase that virtax gives machine ID: running, hibernated, ...
+phase() { vx machine list 2>/dev/null | awk -v id="$1" '$1 == id { print $4 }'; }
+
+# Hibernates every machine that is not hibernated yet.
+lie_all() {
+	local name
+	for name in $names; do
+		[ "$(phase "$(id_of "$name")")" != hibernated ] || continue
+		lie_down "$name" >/dev/null || failed "$name is not hibernated: $(line <"$state/said")"
+	done
+}
+
+unit=/etc/systemd/system/mangrove-saved.service
+
+# N restarts of the server, each with the machines hibernated, and a wake after each. A unit brings the server
+# back to this after each restart, and is removed after the last.
+restarts() {
+	local n=$1
+	[ "$(id -u)" = 0 ] || { echo "saved: restarts is for root, as it restarts the server" >&2; exit 2; }
+	[ -e "$state/plain" ] || { echo "saved: no machines; tests/saved put makes them" >&2; exit 2; }
+	echo "$n" >"$state/restarts.left"
+	echo "$n" >"$state/restarts.of"
+	echo "restart,machine,wake_ms,good" >"$state/restarts.csv"
+	: >"$state/restarts.log"
+	(
+		umask 077
+		printf 'VIRTAX_API=%s\nVIRTAX_API_KEY=%s\nSAVED_STATE=%s\n' "$VIRTAX_API" "$VIRTAX_API_KEY" "$state" >"$state/env"
+	)
+	cat >$unit <<-UNIT
+		[Unit]
+		Description=tests/saved: wakes the machines after a restart of the server, and restarts it again
+		After=multi-user.target virtax-worker.service
+		[Service]
+		Type=oneshot
+		EnvironmentFile=$state/env
+		ExecStart=$here/saved again
+		[Install]
+		WantedBy=multi-user.target
+	UNIT
+	systemctl daemon-reload
+	systemctl enable -q mangrove-saved.service
+	lie_all
+	[ "$failures" -eq 0 ] || return
+	say "the server restarts now, $n times in all; tests/saved restarts says how far it is"
+	systemctl reboot
+	exit 0
+}
+
+# Run by the unit after each restart.
+again() {
+	local left of n name ms before
+	exec >>"$state/restarts.log" 2>&1
+	left=$(cat "$state/restarts.left") of=$(cat "$state/restarts.of")
+	n=$((of - left + 1))
+	# virtax comes back by itself; its worker takes some seconds.
+	for _ in $(seq 90); do
+		vx node list 2>/dev/null | grep -qE 'worker.* alive ' && break
+		sleep 2
+	done
+	for name in $names; do
+		before=$failures
+		if ms=$(get_up "$name"); then
+			still "$name" >"$state/last" 2>&1
+			grep FAILED "$state/last"
+		else
+			ms=
+			failed "$name does not wake: $(line <"$state/said")"
+		fi
+		echo "$n,$name,$ms,$((failures == before))" >>"$state/restarts.csv"
+	done
+	say "restart $n of $of: $(awk -F, -v n="$n" '$1 == n && $4 == 1' "$state/restarts.csv" | wc -l) of 4 machines are as they were"
+	left=$((left - 1))
+	echo "$left" >"$state/restarts.left"
+	if [ "$left" -gt 0 ]; then
+		lie_all
+		systemctl reboot
+		exit 0
+	fi
+	systemctl disable -q mangrove-saved.service
+	unlink $unit
+	unlink "$state/env"
+	figure restarts "$of"
+	figure restarts_wakes "$(awk -F, 'NR > 1' "$state/restarts.csv" | wc -l)"
+	figure restarts_wakes_good "$(awk -F, 'NR > 1 && $4 == 1' "$state/restarts.csv" | wc -l)"
+	figure restarts_wake_ms_median "$(awk -F, 'NR > 1 && $3 != "" { print $3 }' "$state/restarts.csv" | sort -n | awk '{ v[NR] = $1 } END { if (NR) print v[int((NR + 1) / 2)] }')"
+	figure restarts_wake_ms_most "$(awk -F, 'NR > 1 && $3 != "" { print $3 }' "$state/restarts.csv" | sort -n | tail -n 1)"
+	failures=$(awk -F, 'NR > 1 && $4 != 1' "$state/restarts.csv" | wc -l)
+}
+
+clear() {
+	local name m
+	for name in $names; do
+		m=$(id_of "$name")
+		[ -n "$m" ] || continue
+		timeout 60 vx machine stop "$m" --wait >/dev/null 2>&1
+		if timeout 60 vx machine remove "$m" --disks all >/dev/null 2>&1; then
+			unlink "${state:?}/${name:?}"
+		else
+			failed "$name ($m) is not removed"
+		fi
+	done
+	[ ! -e "$state/network" ] || vx network remove "$(cat "$state/network")" >/dev/null 2>&1
+	for name in network boot put kernel last said cs.bin tls.bin; do
+		[ ! -e "$state/$name" ] || unlink "${state:?}/${name:?}"
+	done
+}
+
+case ${1:-} in
+put | wake | clear | again) "$1" ;;
+rounds) rounds "${2:-80}" ;;
+restarts) if [ -n "${2:-}" ]; then restarts "$2"; else cat "$state/restarts.log"; exit; fi ;;
+*) sed -n '2,20s/^# \{0,1\}//p' "$0"; exit 2 ;;
+esac
+if [ "$failures" -eq 0 ]; then say "PASS"; else say "FAIL ($failures)"; exit 1; fi

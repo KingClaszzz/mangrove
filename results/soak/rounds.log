@@ -1,0 +1,17 @@
+10:06:54 round 10 of 80, 0 failed, 56.6 GiB of the pool free
+10:09:59 round 20 of 80, 0 failed, 52.1 GiB of the pool free
+10:13:09 round 30 of 80, 0 failed, 46.1 GiB of the pool free
+10:16:16 round 40 of 80, 0 failed, 41.6 GiB of the pool free
+10:19:22 round 50 of 80, 0 failed, 37.1 GiB of the pool free
+10:22:31 round 60 of 80, 0 failed, 31.1 GiB of the pool free
+10:25:40 round 70 of 80, 0 failed, 26.6 GiB of the pool free
+10:28:52 round 80 of 80, 0 failed, 22.1 GiB of the pool free
+figure: hibernate_ms_median 241
+figure: hibernate_ms_p95 285
+figure: hibernate_ms_most 315
+figure: wake_ms_median 152
+figure: wake_ms_p95 189
+figure: wake_ms_most 218
+figure: rounds 320
+figure: rounds_good 320
+10:28:52 PASS

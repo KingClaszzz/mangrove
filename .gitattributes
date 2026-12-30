@@ -1,0 +1,4 @@
+* text=auto eol=lf
+# Recordings of a terminal: scriptreplay counts their bytes, so they stay as they were written.
+typescript -text
+*.typescript -text

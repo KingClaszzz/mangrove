@@ -1,0 +1,32 @@
+Subject: [PATCH 3/6] KVM: PVM: Restore the code segment of a 32-bit program
+
+KVM_SET_SREGS keeps CS and SS for KVM_GET_SREGS, but the vCPU enters the guest
+with those of its reset, __USER_CS and __USER_DS. A 32-bit program that was
+running when the guest was saved goes on as 64-bit code, and crashes.
+
+---
+diff --git a/arch/x86/kvm/pvm/pvm.c b/arch/x86/kvm/pvm/pvm.c
+--- a/arch/x86/kvm/pvm/pvm.c
++++ b/arch/x86/kvm/pvm/pvm.c
+@@ -1357,6 +1357,10 @@ static void pvm_set_segment(struct kvm_vcpu *vcpu, struct kvm_segment *var, int
+ 			// after the vcpu is created (vm-migration).
+ 			if (cpl != var->dpl)
+ 				pvm_switch_flags_toggle_mod(pvm);
++			// The program goes on in its own code segment: a 32-bit
++			// one would run as 64-bit in __USER_CS.
++			if (var->dpl == 3)
++				pvm->hw_cs = var->selector | USER_RPL;
+ 		} else {
+ 			if (cpl != var->dpl)
+ 				goto invalid_change;
+@@ -1368,6 +1372,10 @@ static void pvm_set_segment(struct kvm_vcpu *vcpu, struct kvm_segment *var, int
+ 		if (pvm->non_pvm_mode)
+ 			try_to_convert_to_pvm_mode(vcpu);
+ 		break;
++	case VCPU_SREG_SS:
++		if (vcpu->arch.last_vmentry_cpu == -1 && !is_smod(pvm))
++			pvm->hw_ss = var->selector | USER_RPL;
++		break;
+ 	case VCPU_SREG_FS:
+ 	case VCPU_SREG_GS:
+ 		pvm->segments[seg].base = __canonical_address(var->base,

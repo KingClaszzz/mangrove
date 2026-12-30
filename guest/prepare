@@ -1,0 +1,17 @@
+#!/bin/sh
+# Run before virtax's worker starts: its guest's files, with virtax's guest module
+# built for the kernel of Mangrove. Each release of virtax has a module of its
+# own; ours for it is found by the sum of the one the release ships.
+set -e
+theirs=/usr/share/virtax/guest/assets
+ours=/usr/share/mangrove
+for made in "$ours"/modules/*; do
+	if (cd $theirs/kernel && sha256sum -c --status "$made/replaces.sha256"); then
+		rm -rf $ours/assets
+		cp -r $theirs $ours/assets
+		cp "$made/virtax_guest.ko" $ours/assets/kernel/virtax_guest.ko
+		exit 0
+	fi
+done
+echo "Mangrove has no guest module for this release of virtax (it has them for: $(ls $ours/modules | tr '\n' ' ')). Get the Mangrove made for it." >&2
+exit 1

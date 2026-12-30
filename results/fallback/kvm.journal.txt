@@ -1,0 +1,9 @@
+== the boot from 14:31:13 UTC: Linux version 7.4.0-mangrove
+14:31:19 systemd[1]: Starting mangrove-up.service - Mangrove: keeps the kernel on trial or goes back, then installs virtax...
+14:31:20 mangrove[1135]: modprobe: ERROR: ../libkmod/libkmod-module.c:1084 command_do() Error running install command '/bin/false' for module kvm_pvm: retcode 1
+14:31:20 mangrove[1135]: modprobe: ERROR: could not insert 'kvm_pvm': Invalid argument
+14:36:26 mangrove[2354]: The kernel came up without /dev/kvm: back to 7.0.0-1015-aws.
+14:36:26 systemd[1]: mangrove-up.service: Deactivated successfully.
+14:36:26 systemd[1]: Finished mangrove-up.service - Mangrove: keeps the kernel on trial or goes back, then installs virtax.
+14:36:26 systemd[1]: mangrove-up.service: Consumed 4.037s CPU time, 2.0M memory peak, 0B memory swap peak.
+== the boot from 14:36:37 UTC: Linux version 7.0.0-1015-aws

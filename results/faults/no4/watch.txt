@@ -1,0 +1,2 @@
+t+0s uptime 31s plain=35 spare=28 cs=22 tls=12
+t+15s uptime 46s plain=50 spare=43 cs=37 tls=27

@@ -1,0 +1,18 @@
+04:14:41 the server was restarted since put, 18 s ago; kernel 7.4.0-mangrove then, 7.4.0-mangrove now
+04:14:42 ok: plain wakes, in 804 ms
+04:14:47 FAILED: plain: note kept, counter 18 -> 18 in 3 s
+04:14:47 ok: spare wakes, in 147 ms
+04:14:50 FAILED: spare: note kept, counter 14 -> 14 in 3 s
+04:15:05 FAILED: spare: online 0 15 s after the wake, not 0-3
+04:15:05 ok: cs wakes, in 145 ms
+04:15:25 FAILED: cs: note none, counter 12 -> none in 3 s
+error: the machine's worker, or init in the machine, does not answer
+  machine: mch_6c501d4fbda42835785a
+04:15:52 FAILED: cs: its 32-bit program ended with : 
+04:15:53 ok: tls wakes, in 154 ms
+04:16:18 FAILED: tls: note none, counter 7 -> none in 3 s
+error: the machine's worker, or init in the machine, does not answer
+  machine: mch_f7818dbe73776dae77fe
+04:16:45 FAILED: tls: its 32-bit program ended with : 
+04:16:45 FAIL (7)
+

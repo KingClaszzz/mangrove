@@ -1,0 +1,26 @@
+14:14:07 restart 1 of 20: 4 of 4 machines are as they were
+14:14:46 restart 2 of 20: 4 of 4 machines are as they were
+14:15:23 restart 3 of 20: 4 of 4 machines are as they were
+14:16:01 restart 4 of 20: 4 of 4 machines are as they were
+14:16:39 restart 5 of 20: 4 of 4 machines are as they were
+14:17:17 restart 6 of 20: 4 of 4 machines are as they were
+14:17:56 restart 7 of 20: 4 of 4 machines are as they were
+14:18:33 restart 8 of 20: 4 of 4 machines are as they were
+14:19:12 restart 9 of 20: 4 of 4 machines are as they were
+14:19:49 restart 10 of 20: 4 of 4 machines are as they were
+14:20:27 restart 11 of 20: 4 of 4 machines are as they were
+14:21:04 restart 12 of 20: 4 of 4 machines are as they were
+14:21:42 restart 13 of 20: 4 of 4 machines are as they were
+14:22:19 restart 14 of 20: 4 of 4 machines are as they were
+14:22:57 restart 15 of 20: 4 of 4 machines are as they were
+14:23:34 restart 16 of 20: 4 of 4 machines are as they were
+14:24:12 restart 17 of 20: 4 of 4 machines are as they were
+14:24:50 restart 18 of 20: 4 of 4 machines are as they were
+14:25:29 restart 19 of 20: 4 of 4 machines are as they were
+14:26:07 restart 20 of 20: 4 of 4 machines are as they were
+figure: restarts 20
+figure: restarts_wakes 80
+figure: restarts_wakes_good 80
+figure: restarts_wake_ms_median 234
+figure: restarts_wake_ms_most 1440
+14:26:07 PASS

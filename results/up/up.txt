@@ -1,0 +1,5 @@
+This server has no KVM. virtax can run on it with Mangrove.
+Getting linux-headers-7.4.0-mangrove_0.1.0_amd64.deb
+Getting linux-image-7.4.0-mangrove_0.1.0_amd64.deb
+Getting mangrove-guest.tar.gz
+The server restarts now, once, and goes on by itself. Come back in some minutes: mangrove status

@@ -1,0 +1,11 @@
+The server all of this ran on: AWS m6a.xlarge, us-west-2, Ubuntu 24.04.
+CPU(s):                                  4
+Model name:                              AMD EPYC 7R13 Processor
+Thread(s) per core:                      2
+Core(s) per socket:                      2
+Hypervisor vendor:                       KVM
+Virtualization type:                     full
+svm or vmx among the CPU's flags: 0 lines
+Memory: 15.3 GiB
+Kernel with Mangrove: 7.4.0-mangrove (#2 SMP PREEMPT Wed Dec 30 06:15:30 UTC 2026)
+Kernel before: 7.0.0-1015-aws

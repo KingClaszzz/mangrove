@@ -1,0 +1,13 @@
+figure: hibernate_ms_median 241
+figure: hibernate_ms_p95 285
+figure: hibernate_ms_most 315
+figure: wake_ms_median 152
+figure: wake_ms_p95 189
+figure: wake_ms_most 218
+figure: rounds 320
+figure: rounds_good 320
+figure: restarts 20
+figure: restarts_wakes 80
+figure: restarts_wakes_good 80
+figure: restarts_wake_ms_median 234
+figure: restarts_wake_ms_most 1440

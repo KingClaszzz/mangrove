@@ -1,0 +1,16 @@
+Script started on 2026-12-30 09:55:22+00:00 [COMMAND="export TERM=xterm-256color; stty cols 140 rows 40; source ~/vxenv; cd ~/mangrove; tests/saved wake" <not executed on terminal>]
+09:55:23 the server was restarted since put, 48 s ago; kernel 7.4.0-mangrove then, 7.4.0-mangrove now
+09:55:23 ok: plain wakes, in 197 ms
+09:55:26 ok: plain: the note is kept and the counter goes on (18 -> 21)
+09:55:26 ok: spare wakes, in 131 ms
+09:55:29 ok: spare: the note is kept and the counter goes on (14 -> 17)
+09:55:29 ok: spare: the processors it got right before it was hibernated are started now (online 0-3)
+09:55:29 ok: cs wakes, in 147 ms
+09:55:32 ok: cs: the note is kept and the counter goes on (11 -> 14)
+09:55:34 ok: cs: its 32-bit program runs on (70 -> 82 dots)
+09:55:35 ok: tls wakes, in 155 ms
+09:55:38 ok: tls: the note is kept and the counter goes on (7 -> 10)
+09:55:40 ok: tls: its 32-bit program runs on (28 -> 37 dots)
+09:55:40 PASS
+
+Script done on 2026-12-30 09:55:40+00:00 [COMMAND_EXIT_CODE="0"]

@@ -1,0 +1,85 @@
+
+running 1 test
+from_this_host: the verifier went through Some(869) instructions
+from_the_names: the verifier went through Some(324) instructions
+from_the_fabric: the verifier went through Some(1033) instructions
+from_other_hosts: the verifier went through Some(10621) instructions
+at_the_machine: the verifier went through Some(101860) instructions
+at_the_edge: the verifier went through Some(317970) instructions
+back_out: the verifier went through Some(1573) instructions
+from_the_ingress: the verifier went through Some(91) instructions
+to_the_ingress: the verifier went through Some(304) instructions
+
+thread 'every_program_of_the_worker_the_ingress_and_a_single_node_loads' (11882) panicked at worker/network/tests/loads.rs:158:5:
+the verifier of 7.4.0-mangrove refuses:
+at_the_connected_machine: Permission denied (os error 13)
+          1986 | (55) if r3 != 0x0 goto pc-8
+    
+    Causal path:
+      memmove @ range.rs:1142:12
+      Source context:
+          1140 | ...
+          1141 | ...
+      >>> 1142 |         if self.start < self.end {
+               |         ^-- update: R1 changed from pkt at offset 0 to pkt at offset -1
+          1143 | ...
+          1144 | ...
+      Instruction context:
+          1976 | (3d) if r4 >= r3 goto pc+11
+          1977 | (07) r2 += -1
+      >>> 1978 | (07) r1 += -1
+          1979 | (bf) r4 = r1
+          1980 | (0f) r4 += r3
+    
+      memmove @ lib.rs:119:22
+      Source context:
+          117 | ...
+          118 | ...
+      >>> 119 |             unsafe { *dest.add(i) = *src.add(i) }
+              |             ^-- update: R4 changed from uninitialized value to pkt at offset -1
+          120 | ...
+          121 | ...
+      Instruction context:
+          1977 | (07) r2 += -1
+          1978 | (07) r1 += -1
+      >>> 1979 | (bf) r4 = r1
+          1980 | (0f) r4 += r3
+          1981 | (bf) r5 = r2
+    
+      memmove @ lib.rs:119:22
+      Source context:
+          117 | ...
+          118 | ...
+      >>> 119 |             unsafe { *dest.add(i) = *src.add(i) }
+              |             ^-- update: R4 changed from pkt at offset -1 to pkt with variable offset:
+              |                 known bits 0x0, unknown mask 0x7, signed range [0, 5], unsigned range
+              |                 [0, 5]
+          120 | ...
+          121 | ...
+      Instruction context:
+          1978 | (07) r1 += -1
+          1979 | (bf) r4 = r1
+      >>> 1980 | (0f) r4 += r3
+          1981 | (bf) r5 = r2
+          1982 | (0f) r5 += r3
+    
+    Suggestion:
+      Add or adjust a bounds check that proves offset + access_size stays within the object.
+    
+    verification time 27170 usec
+    stack depth max 0
+    subprog 0 (at_the_connected_machine) main insns_self 893 insns_total 912 stack 320
+    subprog 1 (memset) static insns_self 0 insns_total 0 stack 0
+    subprog 2 (memmove) static insns_self 11 insns_total 11 stack 0
+    subprog 3 (allows) static insns_self 8 insns_total 8 stack 0
+    processed 912 insns (limit 1000000) max_states_per_insn 2 total_states 69 peak_states 69 mark_read 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test every_program_of_the_worker_the_ingress_and_a_single_node_loads ... FAILED
+
+failures:
+
+failures:
+    every_program_of_the_worker_the_ingress_and_a_single_node_loads
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.62s
+

@@ -1,0 +1,383 @@
+#!/bin/bash
+# Mangrove: virtax on a server that has no KVM.
+#
+#   mangrove check     says whether virtax can run on this server, and with what
+#   mangrove up        installs a kernel with KVM in software, then virtax
+#   mangrove status    says how far up came
+#   mangrove down      goes back to the server's own kernel
+#
+# up restarts the server once, on trial: when the kernel does not come up with
+# its network and /dev/kvm, the server goes back to the kernel it runs now.
+set -euo pipefail
+
+self=$(readlink -f "$0")
+
+version=0.1.0
+# The release of virtax that up installs. Mangrove has a guest module for each
+# release in guest/build.sh; VIRTAX=0.1.26 mangrove up takes another of them.
+virtax=${VIRTAX:-0.1.27}
+releases=https://storage.googleapis.com/virtax-releases
+from=${MANGROVE_FROM:-https://github.com/KingClaszzz/mangrove/releases/download/v$version}
+# A folder of files that were built here may be given by any path: up changes folders before it reads them.
+[[ $from == *://* ]] || from=$(readlink -f "$from")
+kernel=7.4.0-mangrove
+packages=(linux-image-$kernel linux-headers-$kernel)
+state=/var/lib/mangrove
+share=/usr/share/mangrove
+generator=/etc/systemd/system-generators/mangrove
+unit=/etc/systemd/system/mangrove-up.service
+
+die() {
+	echo "mangrove: $*" >&2
+	exit 1
+}
+
+# The drivers of a device of /sys and of all that it hangs on.
+drivers() {
+	local at
+	at=$(readlink -f "$1")
+	while [[ $at == /sys/devices/* ]]; do
+		[ ! -e "$at/driver" ] || basename "$(readlink -f "$at/driver")"
+		at=${at%/*}
+	done
+}
+
+# The card and the address that this server reaches the outside by.
+card() { ip -o -4 route get 1.1.1.1 | sed -n 's/.* dev \([^ ]*\).*/\1/p'; }
+address() { ip -o -4 route get 1.1.1.1 | sed -n 's/.* src \([^ ]*\).*/\1/p'; }
+
+# The ports that virtax's node serves itself on the server's address (DNS, HTTP
+# and HTTPS) and that something here listens on already, there or on every address.
+taken() {
+	local at
+	at=$(address)
+	{
+		ss -H -ltn | awk '{ print "tcp", $4 }'
+		ss -H -lun | awk '{ print "udp", $4 }'
+	} | awk -v at="$at" '
+		{
+			port = $2; sub(/.*:/, "", port)
+			where = substr($2, 1, length($2) - length(port) - 1)
+			sub(/%.*/, "", where)
+			if (where != "*" && where != "0.0.0.0" && where != "[::]" && where != at) next
+			if (port == 53 || ($1 == "tcp" && (port == 80 || port == 443))) print port " (" $1 ")"
+		}' | sort -u
+}
+
+# The block of addresses that the cluster gives machines: virtax's own, unless
+# a network of this server is in it (a tunnel, a subnet of the cloud). The links
+# of a virtax that runs here do not count: it has an address in its own block.
+block() {
+	python3 - <<-'PY'
+		import ipaddress, subprocess
+		routes = []
+		said = subprocess.run(["ip", "-4", "route", "show", "table", "all"], capture_output=True, text=True).stdout
+		for line in said.splitlines():
+		    if " dev virtax" in line or " dev vx-" in line:
+		        continue
+		    for word in line.split()[:2]:
+		        try:
+		            routes.append(ipaddress.ip_network(word, strict=False))
+		            break
+		        except ValueError:
+		            pass
+		for block in "10.64.0.0/10", "10.128.0.0/10", "172.16.0.0/12":
+		    if not any(ipaddress.ip_network(block).overlaps(route) for route in routes if route.prefixlen):
+		        print(block)
+		        break
+	PY
+}
+
+# What is wrong with this server, a line each; nothing when Mangrove can run here.
+wrong() {
+	local flag word name device missing
+	[ "$(uname -m)" = x86_64 ] ||
+		{ echo "It is $(uname -m), and PVM is for x86-64 only."; return; }
+	if name=$(systemd-detect-virt --container 2>/dev/null); then
+		echo "It is a container ($name), which has no kernel of its own to change."
+		return
+	fi
+	for flag in fsgsbase rdtscp cx16; do
+		grep -qw $flag /proc/cpuinfo || echo "Its CPU has no $flag, which PVM needs."
+	done
+	word=$(cat /sys/devices/system/cpu/vulnerabilities/meltdown 2>/dev/null || true)
+	[ "$word" = "Not affected" ] ||
+		echo "Its CPU has the Meltdown fault (${word:-unknown}). A machine on PVM could read all memory of such a server."
+	grep -qw tsc /sys/devices/system/clocksource/clocksource0/available_clocksource ||
+		echo "Its CPU has no steady time stamp counter, and the clocks of machines need one."
+	word=$(od -An -tu1 -j4 -N1 /sys/firmware/efi/efivars/SecureBoot-8be4df61-93ca-11d2-aa0d-00e098032b8c 2>/dev/null || true)
+	[ "${word//[[:space:]]/}" != 1 ] ||
+		echo "Secure Boot is on, and Mangrove's kernel is not signed."
+	# shellcheck source=/dev/null
+	name=$(. /etc/os-release && echo "$ID $VERSION_ID")
+	[ "$name" = "ubuntu 24.04" ] ||
+		echo "It runs $name. Mangrove's packages are built for Ubuntu 24.04."
+
+	# GRUB must be able to forget the trial after it: it writes to a plain partition only.
+	device=$(findmnt -no SOURCE -T /boot/grub/grubenv 2>/dev/null || true)
+	{ command -v update-grub >/dev/null && [ "$(lsblk -dno TYPE "$device" 2>/dev/null)" = part ]; } ||
+		echo "GRUB does not start it from a plain partition, so a kernel cannot be tried once."
+
+	device=$(ip -o -4 route show default | sed -n 's/.* dev \([^ ]*\).*/\1/p;q')
+	missing=$(drivers "/sys/class/net/$device" | grep -vxE 'ena|virtio_net|gve|virtio-pci|pcieport' || true)
+	[ -z "$missing" ] || echo "Mangrove's kernel has no driver for its network card $device:" $missing
+	device=$(lsblk -nslo NAME,TYPE "$(findmnt -no SOURCE /)" | awk '$2 == "disk" { print $1; exit }')
+	missing=$(drivers "/sys/class/block/$device" | grep -vxE 'nvme|sd|virtio_scsi|virtio_blk|virtio-pci|pcieport' || true)
+	[ -z "$missing" ] || echo "Mangrove's kernel has no driver for its disk $device:" $missing
+
+	[ "$(awk '/^MemTotal/ { print int($2 / 1024) }' /proc/meminfo)" -ge 3500 ] ||
+		echo "It has less than 4 GB of memory."
+	[ "$(df --output=avail -BG / | tail -n 1 | tr -dc 0-9)" -ge 90 ] ||
+		echo "It has less than 90 GB free on its disk: machines' disks are kept in a file of 64 GB."
+	word=$(taken | paste -sd, - | sed 's/,/, /g')
+	[ -z "$word" ] ||
+		echo "Something on it listens on port $word of its address. virtax serves DNS, HTTP and HTTPS there: stop it, or have it listen on another address."
+	[ -n "$(block)" ] ||
+		echo "Its own networks leave none of 10.64.0.0/10, 10.128.0.0/10 and 172.16.0.0/12 for machines."
+}
+
+check() {
+	local found
+	if [ -d /sys/module/kvm_pvm ]; then
+		echo "This server runs on Mangrove: it has /dev/kvm, in software."
+		return 0
+	fi
+	if grep -qwE 'vmx|svm' /proc/cpuinfo; then
+		echo "This server has KVM of its own. Install virtax as its docs say: with Mangrove it would only be slower."
+		return 3
+	fi
+	found=$(wrong)
+	if [ -n "$found" ]; then
+		echo "This server has no KVM, and Mangrove cannot run virtax on it as it is:"
+		sed 's/^/  - /' <<<"$found"
+		return 1
+	fi
+	echo "This server has no KVM. virtax can run on it with Mangrove."
+}
+
+root() { [ "$(id -u)" = 0 ] || die "run it as root: sudo $0 $1"; }
+
+# The entry of a kernel in GRUB's menu.
+entry() {
+	echo "$(grep -oE "gnulinux-advanced-[^']+" /boot/grub/grub.cfg | head -n 1)>$(
+		grep -oE "gnulinux-$1-advanced-[^']+" /boot/grub/grub.cfg | head -n 1)"
+}
+
+fetch() {
+	case $from in
+	/*) cp "$from/$1" . ;;
+	*) curl -fsSLO --retry 3 "$from/$1" ;;
+	esac
+}
+
+up() {
+	root up
+	check || exit
+	mkdir -p "$state/packages" "$share"
+	: >"$state/trial"
+	if [ "$(uname -r)" = "$kernel" ]; then
+		after
+		return
+	fi
+
+	cd "$state/packages"
+	fetch SHA256SUMS
+	local file
+	for file in $(awk '{ print $2 }' SHA256SUMS); do
+		echo "Getting $file"
+		fetch "$file"
+	done
+	sha256sum -c --quiet SHA256SUMS || die "the files are not the ones of the release"
+	tar xzf mangrove-guest.tar.gz -C "$share"
+	install -m 755 "$self" /usr/local/sbin/mangrove
+	DEBIAN_FRONTEND=noninteractive apt-get install -y -q ./linux-image-*.deb ./linux-headers-*.deb >"$state/apt.log" 2>&1 ||
+		{ tail -n 20 "$state/apt.log"; die "the kernel is not installed"; }
+
+	uname -r >"$state/kernel-before"
+	echo 'GRUB_DEFAULT=saved' >/etc/default/grub.d/99-zz-mangrove.cfg
+	update-grub 2>/dev/null
+	grub-set-default "$(entry "$(uname -r)")"
+	grub-reboot "$(entry "$kernel")"
+	cat >"$unit" <<-UNIT
+		[Unit]
+		Description=Mangrove: keeps the kernel on trial or goes back, then installs virtax
+		After=multi-user.target
+		[Service]
+		Type=oneshot
+		ExecStart=/usr/local/sbin/mangrove after
+		[Install]
+		WantedBy=multi-user.target
+	UNIT
+	systemctl daemon-reload
+	systemctl enable -q mangrove-up.service
+	echo "The server restarts now, once, and goes on by itself. Come back in some minutes: mangrove status"
+	systemctl reboot
+}
+
+# Whether this boot has all that the server needs: the way out, ssh, and KVM. Names the first that is missing.
+sound() {
+	missing="its network"
+	curl -fsS -m 10 -o /dev/null $releases/releases/$virtax/SHA256SUMS 2>/dev/null || return
+	missing=ssh
+	systemctl is-active -q ssh.socket || systemctl is-active -q ssh.service || return
+	missing=/dev/kvm
+	python3 -c 'import fcntl; assert fcntl.ioctl(open("/dev/kvm", "rb"), 0xAE00) == 12' 2>/dev/null
+}
+
+# Run by mangrove-up.service after the restart.
+after() {
+	root after
+	systemctl disable -q mangrove-up.service 2>/dev/null || true
+	if [ "$(uname -r)" != "$kernel" ]; then
+		echo "The kernel on trial did not come up: this is $(uname -r) again." | tee "$state/trial"
+		return 1
+	fi
+	modprobe kvm-pvm || true
+	local n missing
+	for n in $(seq 30); do
+		if sound; then
+			echo kvm-pvm >/etc/modules-load.d/mangrove.conf
+			grub-set-default "$(entry "$kernel")"
+			echo "The kernel is good, and is kept."
+			# Before virtax writes its worker's unit: the generator is what points that unit at the PVM guest kernel.
+			install -m 755 "$share/generator" -D "$generator"
+			systemctl daemon-reload
+			virtax
+			return
+		fi
+		sleep 10
+	done
+	echo "The kernel came up without $missing: back to $(cat "$state/kernel-before")." | tee "$state/trial"
+	systemctl reboot
+}
+
+# Installs virtax on this server as its docs say for one server. virtax-install
+# goes over ssh, so it gets a key that works from this server only, until it is done.
+virtax() {
+	local card address block into key=$state/key keys=/root/.ssh/authorized_keys
+	mkdir -p "$state/virtax"
+	cd "$state/virtax"
+	export HOME=/root
+	curl -fsSL $releases/install-virtax-install.sh | VIRTAX_VERSION=$virtax sh
+	curl -fsSL $releases/install-vx.sh | VIRTAX_VERSION=$virtax VIRTAX_INSTALL_DIR=/usr/local/bin sh
+	card=$(card) address=$(address) block=$(block)
+	[ -f cluster.toml ] || cat >cluster.toml <<-TOML
+		[cluster]
+		ssh = "root@127.0.0.1"
+		at = "$address"
+		name_servers = ["1.1.1.1", "8.8.8.8"]
+		addresses = "$block"
+
+		[release]
+		url = "$releases"
+		version = "$virtax"
+
+		[[cluster.ranges]]
+		name = "ports"
+		use = "ports"
+		blocks = ["$address/32"]
+		only = [{ from = 30000, to = 32767 }]
+
+		[[cluster.ranges]]
+		name = "hosts"
+		use = "hosts"
+		blocks = ["$address/32"]
+
+		[cluster.worker]
+		outside = "$card"
+
+		[[control]]
+		name = "ctl-0"
+
+		[[worker]]
+		name = "worker-0"
+		[worker.storage.pools.local]
+		file = "/var/lib/virtax/pool.img"
+		size = "64GiB"
+
+		[[ingress]]
+		name = "ingress-0"
+		addresses = ["$address"]
+	TOML
+
+	mkdir -p -m 700 /root/.ssh "$state/bin"
+	rm -f "$key" "$key.pub"
+	ssh-keygen -q -t ed25519 -N '' -C mangrove -f "$key"
+	echo "from=\"127.0.0.1\",restrict,port-forwarding $(cat "$key.pub")" >>"$keys"
+	chmod 600 "$keys"
+	printf '#!/bin/sh\nexec /usr/bin/ssh -i %s -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new "$@"\n' "$key" >"$state/bin/ssh"
+	chmod 755 "$state/bin/ssh"
+	# The key is for this one run: its line and its files go when the installer is done, however it ends.
+	trap "sed -i '/ mangrove\$/d' $keys; unlink ${key:?}; unlink ${key:?}.pub; unlink ${state:?}/bin/ssh" EXIT
+	PATH="$state/bin:$PATH" ./virtax-install up cluster.toml
+	echo "virtax is up."
+	status
+	# Docker and ufw leave the server dropping what it forwards. virtax's worker says so in its log; so do we.
+	if iptables -S FORWARD 2>/dev/null | grep -qx -- '-P FORWARD DROP' &&
+		! iptables -S 2>/dev/null | grep -q -- "-s $block -j ACCEPT"; then
+		into=FORWARD
+		! iptables -S DOCKER-USER >/dev/null 2>&1 || into=DOCKER-USER
+		cat <<-TEXT
+
+			This server's firewall drops what it forwards (Docker or ufw sets that), so machines reach nothing outside yet.
+			Let them through:
+
+			  iptables -I $into -s $block -j ACCEPT
+			  iptables -I $into -d $block -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+		TEXT
+	fi
+}
+
+status() {
+	if [ "$(uname -r)" != "$kernel" ]; then
+		echo "This server runs its own kernel, $(uname -r)."
+		# How the last trial of Mangrove's kernel ended, when it was not kept.
+		cat "$state/trial" 2>/dev/null || true
+		return
+	elif [ "$(systemctl is-active mangrove-up.service 2>/dev/null)" = activating ] ||
+		! systemctl is-active -q virtax-worker.service; then
+		echo "This server runs Mangrove's kernel. virtax is not up; what up did so far:"
+	else
+		cat <<-TEXT
+			This server runs Mangrove's kernel, and virtax is up on it. To use it, as root:
+
+			  export VIRTAX_API=$(sed -n 's/^at = "\(.*\)"/\1/p' "$state/virtax/cluster.toml")
+			  export VIRTAX_API_KEY=\$(cat $state/virtax/.virtax-state/api-key)
+			  vx node list
+		TEXT
+		return
+	fi
+	journalctl -u mangrove-up.service -n 20 --no-pager -o cat 2>/dev/null || true
+}
+
+down() {
+	root down
+	[ -f "$state/kernel-before" ] || die "Mangrove is not on this server"
+	local before
+	before=$(cat "$state/kernel-before")
+	[ -e "/boot/vmlinuz-$before" ] || before=$(linux-version list | grep -vx "$kernel" | linux-version sort | tail -n 1)
+	[ -n "$before" ] || die "this server has no other kernel to go back to"
+	# virtax has no KVM on the other kernel: its units stay off until up runs again.
+	systemctl list-unit-files 'virtax*' --no-legend 2>/dev/null | awk '{ print $1 }' |
+		xargs -r systemctl disable -q --now 2>/dev/null || true
+	rm -f "$generator" "$unit" /etc/modules-load.d/mangrove.conf
+	systemctl daemon-reload
+	if [ "$(uname -r)" = "$kernel" ]; then
+		grub-set-default "$(entry "$before")"
+		cat <<-TEXT
+			virtax is stopped. Its machines and their disks stay in /var/lib/virtax; a machine that still runs ends with the restart.
+			The next restart brings kernel $before. Run mangrove down again after it, to remove what is left.
+		TEXT
+		return
+	fi
+	DEBIAN_FRONTEND=noninteractive apt-get purge -y -q "${packages[@]}" >/dev/null
+	rm -rf /etc/default/grub.d/99-zz-mangrove.cfg "$share" "$state/packages" "$state/kernel-before" "$state/trial"
+	update-grub 2>/dev/null
+	rm -f /usr/local/sbin/mangrove
+	echo "Mangrove is off this server. virtax's files and the machines' disks are still here, and mangrove up brings them back."
+}
+
+case ${1:-} in
+check | up | after | status | down | block) "$1" ;;
+*) sed -n '2,10s/^# \{0,1\}//p' "$0" ;;
+esac

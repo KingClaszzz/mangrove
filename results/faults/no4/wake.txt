@@ -1,0 +1,14 @@
+04:27:25 the server was restarted since put, 19 s ago; kernel 7.4.0-mangrove then, 7.4.0-mangrove now
+04:27:30 ok: plain wakes, in 4874 ms
+04:27:33 ok: plain: the note is kept and the counter goes on (18 -> 21)
+04:27:33 ok: spare wakes, in 136 ms
+04:27:36 ok: spare: the note is kept and the counter goes on (14 -> 17)
+04:27:36 ok: spare: the processors it got right before it was hibernated are started now (online 0-3)
+04:27:37 ok: cs wakes, in 147 ms
+04:27:40 ok: cs: the note is kept and the counter goes on (12 -> 15)
+04:27:42 ok: cs: its 32-bit program runs on (70 -> 82 dots)
+04:27:42 ok: tls wakes, in 157 ms
+04:27:45 ok: tls: the note is kept and the counter goes on (7 -> 10)
+04:27:47 FAILED: tls: its 32-bit program ended with : 
+04:27:47 FAIL (1)
+

@@ -1,0 +1,9 @@
+== the boot from 06:45:38 UTC: Linux version 7.4.0-mangrove
+06:45:40 systemd[1]: Starting mangrove-test-panic.service - Mangrove's test: the kernel on trial panics...
+== the boot from 06:45:45 UTC: Linux version 7.0.0-1015-aws
+06:45:46 systemd[1]: mangrove-test-panic.service - Mangrove's test: the kernel on trial panics was skipped because of an unmet condition check (ConditionKernelVersion=*-mangrove).
+06:45:50 systemd[1]: Starting mangrove-up.service - Mangrove: keeps the kernel on trial or goes back, then installs virtax...
+06:45:51 mangrove[1124]: The kernel on trial did not come up: this is 7.0.0-1015-aws again.
+06:45:51 systemd[1]: mangrove-up.service: Main process exited, code=exited, status=1/FAILURE
+06:45:51 systemd[1]: mangrove-up.service: Failed with result 'exit-code'.
+06:45:51 systemd[1]: Failed to start mangrove-up.service - Mangrove: keeps the kernel on trial or goes back, then installs virtax.

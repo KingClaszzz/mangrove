@@ -1,0 +1,10 @@
+typed: mangrove up at 06:45:26 UTC, with tests/fallback panic in place
+the trial: 7.4.0-mangrove panics at 06:45:40 UTC
+this boot began at 06:45:43 UTC, 17 s after the command
+$ uname -r
+7.0.0-1015-aws
+$ ls /dev/kvm
+ls: cannot access '/dev/kvm': No such file or directory
+$ sudo mangrove status
+This server runs its own kernel, 7.0.0-1015-aws.
+The kernel on trial did not come up: this is 7.0.0-1015-aws again.

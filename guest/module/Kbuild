@@ -1,0 +1,16 @@
+# virtax's guest module (guest/kernel in virtax), built for the PIE kernel
+# that PVM needs. virtax's own Kbuild links it as clang bitcode for a kernel
+# at a fixed address. That module does not load here.
+obj-m := virtax_guest.o
+virtax_guest-y := c/main.o guest.o
+OBJECT_FILES_NON_STANDARD := y
+
+quiet_cmd_zig = ZIG [M]  $@
+      cmd_zig = zig build-obj -target x86_64-linux-none -mno-red-zone \
+		-mcpu=x86_64-sse-sse2-mmx -fno-stack-check -fPIC \
+		-O ReleaseSmall -femit-bin=$@ $<
+
+$(obj)/guest.o: $(src)/zig/guest.zig FORCE
+	$(call if_changed,zig)
+
+targets += guest.o

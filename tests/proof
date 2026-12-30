@@ -1,0 +1,90 @@
+#!/bin/bash
+# virtax's own release proof, on one server.
+#
+#   tests/proof [--replace] [--dry-run]       VIRTAX=0.1.27 for another release
+#
+# The proof is installer/try/hosts-proof of virtax's repository, as its nightly
+# runs it for one host. It installs the release on this server, makes machines,
+# resizes, hibernates and wakes them, plugs disks and nets, calls their public
+# ports, and takes all of it down again. It ends with PASS or FAIL.
+#
+# It is made to run from a second computer; tests/caller is that computer here.
+# Run it as a user that has sudo without a password, on a server that runs on
+# Mangrove. The proof installs a cluster of its own, so virtax must not be on
+# the server: --replace takes it off first, with its machines and their disks,
+# and mangrove up puts a new one back afterwards. It needs git, jq and go.
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+virtax=${VIRTAX:-0.1.27}
+state=${PROOF_STATE:-$HOME/.cache/mangrove-proof}
+keys=$HOME/.ssh/authorized_keys
+die() {
+	echo "proof: $*" >&2
+	exit 2
+}
+
+if [ -z "${CALLER:-}" ]; then
+	replace=
+	if [ "${1:-}" = --replace ]; then
+		replace=1
+		shift
+	fi
+	[ -e /dev/kvm ] || die "this server has no /dev/kvm: mangrove up first"
+	sudo -n true 2>/dev/null || die "$USER has no sudo without a password"
+	[ -n "$replace" ] || [ -z "$(systemctl list-unit-files "virtax*" --no-legend 2>/dev/null)" ] ||
+		die "virtax is on this server, and the proof installs its own: tests/proof --replace takes it off first"
+	for tool in git jq go; do command -v $tool >/dev/null || die "$tool is not here"; done
+	mkdir -p "$state"
+	if [ "$(git -C "$state/virtax" describe --tags 2>/dev/null)" != "v$virtax" ]; then
+		[ ! -d "$state/virtax" ] || mv "$state/virtax" "$state/virtax.$(date +%s)"
+		git clone -q --depth 1 --branch "v$virtax" https://github.com/boxd-sh/virtax "$state/virtax"
+	fi
+	[ -f "$state/key" ] || ssh-keygen -q -t ed25519 -N '' -C mangrove-proof -f "$state/key"
+	block=$("$here/../mangrove" block)
+	[ -n "$block" ] || die "this server's networks leave no block of addresses for machines"
+
+	# A server with Docker or ufw drops what it forwards. virtax's worker advises these two lines for it.
+	forward=FORWARD
+	! sudo iptables -S DOCKER-USER >/dev/null 2>&1 || forward=DOCKER-USER
+	: >"$state/rules"
+	if sudo iptables -S FORWARD | grep -qx -- '-P FORWARD DROP'; then
+		for rule in "-s $block -j ACCEPT" "-d $block -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT"; do
+			# shellcheck disable=SC2086
+			sudo iptables -C $forward $rule 2>/dev/null || { sudo iptables -I $forward $rule && echo "$rule" >>"$state/rules"; }
+		done
+	fi
+	undo() {
+		local rule
+		while read -r rule; do
+			# shellcheck disable=SC2086
+			sudo iptables -D $forward $rule 2>/dev/null || true
+		done <"$state/rules"
+		[ ! -f "$keys" ] || sed -i '/ mangrove-proof$/d' "$keys"
+		sudo "$here/caller" down >/dev/null
+	}
+	trap undo EXIT
+	sudo "$here/caller" up
+	echo "kernel $(uname -r), virtax $virtax, machines in $block"
+	sudo "$here/caller" run env REPLACE="$replace" ADDRESSES="$block" VIRTAX="$virtax" PROOF_STATE="$state" "$here/proof" "$@"
+	exit
+fi
+
+# From here on this runs in the caller. The proof's key lets in the caller and the server itself, nobody else.
+mkdir -p -m 700 "$HOME/.ssh"
+touch "$keys"
+sed -i '/ mangrove-proof$/d' "$keys"
+echo "from=\"$CALLED,127.0.0.1,$CALLER\" $(cat "$state/key.pub")" >>"$keys"
+chmod 600 "$keys"
+cat >"$state/proof.conf" <<CONF
+PROOF_KEY=$state/key
+PROOF_USER=$USER
+PROOF_RELEASE=$virtax
+PROOF_HOST_SINGLE="$CALLED $CALLED -"
+PROOF_ADDRESSES=$ADDRESSES
+CONF
+cd "$state/virtax"
+[ -z "${REPLACE:-}" ] || installer/try/hosts-proof down "$state/proof.conf" SINGLE </dev/null
+# No terminal on its input, as when virtax's nightly runs it. On a terminal, vx machine exec gives a command a
+# terminal in the machine, and a watcher that the proof leaves running there did not outlive it here.
+installer/try/hosts-proof single "$state/proof.conf" "$@" </dev/null

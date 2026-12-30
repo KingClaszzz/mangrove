@@ -1,0 +1,27 @@
+Subject: [PATCH] x86/bugs: Find an interrupted safe-RET in a PIE kernel
+
+HANDLE_INTR_SAFERET came with a stable update after the PVM branch was made. It
+compares with the address of the return thunk as a 32-bit constant, and a kernel
+that is linked as PIE, as a PVM guest is, has no such address: "relocation
+R_X86_64_32S against hidden symbol `srso_safe_ret' can not be used when making a
+PIE object". Take the address relative to %rip, as Linux 7.4 does.
+
+%rdi is free at both places that use the macro: the macro itself loads it before
+it calls a C function.
+
+---
+diff --git a/arch/x86/include/asm/nospec-branch.h b/arch/x86/include/asm/nospec-branch.h
+--- a/arch/x86/include/asm/nospec-branch.h
++++ b/arch/x86/include/asm/nospec-branch.h
+@@ -212,9 +212,9 @@
+  * it's outside of the normal path).
+  */
+ #define __HANDLE_INTR_SAFERET(name, pt_regs)		\
+-	cmpq	$(name), RIP+pt_regs;			\
++	leaq	name(%rip), %rdi; cmpq %rdi, RIP+pt_regs;	\
+ 	jb	1f;					\
+-	cmpq	$(name)+5, RIP+pt_regs;			\
++	leaq	name+5(%rip), %rdi; cmpq %rdi, RIP+pt_regs;	\
+ 	ja	1f;					\
+ 	lfence;						\
+ 	leaq	pt_regs, %rdi;				\

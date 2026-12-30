@@ -1,0 +1,44 @@
+# Builds what "mangrove up" downloads: the kernel of the server as two Debian
+# packages, and the guest kernel with virtax's guest module. Runs when a tag
+# v* is pushed and attaches the files, with their sums, to the release of the tag.
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  build:
+    # The release the packages are for: virtax compiles its host module on the
+    # server with the same major version of gcc that built the kernel.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - name: Room for two kernel trees
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+      - name: What the builds need
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q build-essential bc bison flex libelf-dev libssl-dev libdw-dev dwarves \
+            debhelper fakeroot gawk kmod cpio rsync python3 zstd xz-utils git curl patch
+          curl -fsSL -o "$RUNNER_TEMP/zig.tar.xz" https://ziglang.org/download/0.17.1/zig-x86_64-linux-0.17.1.tar.xz
+          echo "3581863e3cbcfd0fce0efc682ce7e9e93da96668a977791d356a26d2a7e9b17a  $RUNNER_TEMP/zig.tar.xz" | sha256sum -c
+          tar xf "$RUNNER_TEMP/zig.tar.xz" -C "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/zig-x86_64-linux-0.17.1" >>"$GITHUB_PATH"
+      - name: The kernel of the server
+        run: PKGVERSION="${GITHUB_REF_NAME#v}" host/build.sh "$RUNNER_TEMP/host" out
+      - name: The kernel and the module of machines
+        run: guest/build.sh "$RUNNER_TEMP/guest" out
+      - name: The release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd out
+          sha256sum -- * >SHA256SUMS
+          cat SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "Mangrove ${GITHUB_REF_NAME#v}" \
+            --notes "Built by .github/workflows/release.yml from the sources and patches that this tag names. mangrove up downloads these files and checks them against SHA256SUMS." \
+            -- *

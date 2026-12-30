@@ -1,0 +1,15 @@
+$ uname -r; ls /dev/kvm
+7.0.0-1015-aws
+ls: cannot access '/dev/kvm': No such file or directory
+$ ./virtax-install up cluster.toml
+virtax-install: the cluster file is cluster.toml, and its state is in ./.virtax-state
+virtax-install: target release 0.1.27 (the host module built on each worker from virtax-host-dkms_0.1.27_all.deb)
+virtax-install: running preflight checks over SSH...
+  ok: ctl-0 (root@127.0.0.1)
+  ok: ingress-0 (root@127.0.0.1)
+2026-12-30T06:34:49.861240Z ERROR virtax_install: preflight refused the rollout before any node was changed:
+  preflight failed on node 'worker-0' (root@127.0.0.1): ssh command on root@127.0.0.1 failed (exit status: 1):
+stdout:
+stderr: ControlSocket /tmp/virtax-ssh-IxkI1s/7d244f155b10a059972470a024a718a66652216c already exists, disabling multiplexing
+/dev/kvm is missing on worker host
+(exit 1)

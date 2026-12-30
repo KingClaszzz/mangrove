@@ -1,0 +1,10 @@
+# The tls machine after a wake on modules without patch 4 (variant no4): KVM's tracepoints kvm_exit and kvm_emulate_insn for 50 ms.
+# Each access of the 32-bit program to its thread-local storage (65 8b 03 = mov %gs:(%ebx),%eax at 0x804902e) leaves the
+# guest with #GP and KVM emulates it. The program is not ended; it goes on at this pace.
+accesses emulated: 10759 in 51.6 ms, one each 4.8 us
+the same loop when the descriptors are there (machine cs and tls on the full modules): about 0.4 ns a turn (4.5 dots a second, 500,000,000 turns a dot)
+    virtax-cpu-0-6123    [000] .....   782.314967: kvm_emulate_insn: 0:804902e:65 8b 03 (prot32)
+    virtax-cpu-0-6123    [000] .....   782.314971: kvm_emulate_insn: 0:804902e:65 8b 03 (prot32)
+    virtax-cpu-0-6123    [000] .....   782.314976: kvm_emulate_insn: 0:804902e:65 8b 03 (prot32)
+    virtax-cpu-0-6123    [000] .....   782.314981: kvm_emulate_insn: 0:804902e:65 8b 03 (prot32)
+dots written by the program in 10 s: tls 16 -> 16 (cs, beside it: 992 -> 1052)

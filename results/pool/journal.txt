@@ -1,0 +1,27 @@
+# virtax-worker.service, 07:51:22: one hibernation (saved-spare) while the pool still had room
+2026-12-30T07:51:22.873271Z  INFO virtax.machine{otel.name="virtax.machine.hibernate" virtax.machine.id=mch_c4cd56e1b48b1d174726 virtax.raft.position=9372}: virtax_worker::link: ordering the storage server order=Freeze { volume: VolumeName("dsk_4fc4cc51568c22ea7906"), live: LayerName("dsk_4fc4cc51568c22ea7906.18f5f8b5173dbe5c"), if_written: true }
+2026-12-30T07:51:22.883229Z  INFO virtax.machine{otel.name="virtax.machine.hibernate" virtax.machine.id=mch_c4cd56e1b48b1d174726 virtax.raft.position=9372}: virtax_worker::work: the disks of a machine held still are frozen, those not written since kept as they are id=mch_c4cd56e1b48b1d174726 disks=1 kept=0 tenth=true frozen_us=9761
+2026-12-30T07:51:22.913140Z  INFO virtax_worker::link: granted a segment question=35359 layer=disk layer dsk_4fc4cc51568c22ea7906.18f5f8b08276b1c5 on=local at=50801410048
+2026-12-30T07:51:22.913195Z  INFO virtax_worker::link: granted a segment question=35362 layer=memory layer mch_c4cd56e1b48b1d174726.18f5f8b09a9ea40f on=local at=50868518912
+2026-12-30T07:51:22.961472Z  INFO virtax_worker::link: granted a segment question=35364 layer=the state of point mch_c4cd56e1b48b1d174726.18f5f8b51720199b on=local at=50935627776
+
+# virtax-worker.service, from 07:51:32: no more segments for the disks
+2026-12-30T07:51:32.830459Z  WARN virtax_worker::link: no segment granted question=35588 layer=disk layer dsk_d38d1d8a91007b4cd8e9.18f5f8b5f18de302 refused=the pool has 256 segments free and keeps 256 for what is new: a disk that exists already waits for room
+2026-12-30T07:51:32.830911Z  WARN virtax_worker::link: no segment granted question=35589 layer=disk layer dsk_d38d1d8a91007b4cd8e9.18f5f8b5f18de302 refused=the pool has 256 segments free and keeps 256 for what is new: a disk that exists already waits for room
+2026-12-30T07:51:32.931298Z  WARN virtax_worker::link: no segment granted question=35591 layer=disk layer dsk_d38d1d8a91007b4cd8e9.18f5f8b5f18de302 refused=the pool has 256 segments free and keeps 256 for what is new: a disk that exists already waits for room
+2026-12-30T07:51:33.031896Z  WARN virtax_worker::link: no segment granted question=35594 layer=disk layer dsk_d38d1d8a91007b4cd8e9.18f5f8b5f18de302 refused=the pool has 256 segments free and keeps 256 for what is new: a disk that exists already waits for room
+
+# virtax-worker.service: the hibernation of saved-plain waits
+2026-12-30T07:52:16.242474Z  INFO virtax.machine{otel.name="virtax.machine.hibernate" virtax.machine.id=mch_5011382fe0280204ade3 virtax.raft.position=9640}: virtax_worker::work: its hibernation waits: it is not held still while a disk of it waits for room in the pool, and goes through once there is room: its disk waits for room in the pool, which has 15.5 GiB free for the worker worker-0, under the 16 GiB it keeps for new disks, points and memory id=mch_5011382fe0280204ade3
+
+# virtax-storage.service: the writes of the machines wait, one line for each disk
+2026-12-30T07:52:08.052465Z  WARN virtax_storage::engine::layer: a write waits for room in the pool: the worker's share of the pool is short, and the live layer holds no place for where the write would go layer=dsk_9feb70e3be634ecd1241.18f5f8bd2d248969 waited_ms=10000
+2026-12-30T07:52:11.834379Z  WARN virtax_storage::engine::layer: a write waits for room in the pool: the worker's share of the pool is short, and the live layer holds no place for where the write would go layer=dsk_4fc4cc51568c22ea7906.18f5f8be09e9f8e6 waited_ms=10010
+2026-12-30T07:52:15.438507Z  WARN virtax_storage::engine::layer: a write waits for room in the pool: the worker's share of the pool is short, and the live layer holds no place for where the write would go layer=dsk_d38d1d8a91007b4cd8e9.18f5f8bee49cdcd3 waited_ms=10010
+2026-12-30T07:52:21.069334Z  WARN virtax_storage::engine::layer: a write waits for room in the pool: the worker's share of the pool is short, and the live layer holds no place for where the write would go layer=dsk_bf270659b31cb40c8546.18f5f8c03600d62c waited_ms=10019
+
+# virtax-worker.service from 07:23:19 to 07:51:30, the run until then, counted
+order=Freeze: 359
+granted a segment ... layer=disk layer: 718
+granted a segment ... layer=memory layer: 415
+layers of the machine's memory are merged into one: 56

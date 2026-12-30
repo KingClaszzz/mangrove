@@ -1,0 +1,22 @@
+Script started on 2026-12-30 09:54:11+00:00 [COMMAND="export TERM=xterm-256color; stty cols 140 rows 40; source ~/vxenv; cd ~/mangrove; tests/saved put" <not executed on terminal>]
+[34m│[0m Waiting for the disk dsk_fe6454423ac96057e656…
+[34m│[0m Creating machine mch_15e0019db79402f14f8c
+09:54:17 ok: machine plain is mch_15e0019db79402f14f8c
+[34m│[0m Waiting for the disk dsk_fcf46e8c11b4cd82778b…
+[34m│[0m Creating machine mch_8586a464e826dd01b1d1
+09:54:21 ok: machine spare is mch_8586a464e826dd01b1d1
+[34m│[0m Waiting for the disk dsk_2533495c3f470a63750a…
+[34m│[0m Creating machine mch_d42016b90ffa801401e7
+09:54:24 ok: machine cs is mch_d42016b90ffa801401e7
+[2K[34m│[0m 8.9 KiB of 8.9 KiB[2K09:54:26 ok: a 32-bit program runs in cs
+[34m│[0m Waiting for the disk dsk_30a09f8d79349e47013b…
+[34m│[0m Creating machine mch_737ebde9d9f0fbf7cbac
+09:54:30 ok: machine tls is mch_737ebde9d9f0fbf7cbac
+[2K[34m│[0m 8.9 KiB of 8.9 KiB[2K09:54:32 ok: a 32-bit program runs in tls
+09:54:32 ok: plain is hibernated, in 336 ms
+09:54:33 ok: spare is hibernated, in 744 ms
+09:54:34 ok: cs is hibernated, in 987 ms
+09:54:35 ok: tls is hibernated, in 952 ms
+09:54:35 PASS
+
+Script done on 2026-12-30 09:54:35+00:00 [COMMAND_EXIT_CODE="0"]

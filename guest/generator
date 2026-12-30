@@ -1,0 +1,17 @@
+#!/bin/sh
+# systemd runs this at each start and at each daemon-reload. It makes virtax's
+# worker boot machines with the guest kernel of Mangrove, whatever else
+# virtax-install has written in the unit. The unit itself stays as it is.
+unit=/etc/systemd/system/virtax-worker.service
+theirs=/usr/share/virtax/guest
+ours=/usr/share/mangrove
+[ -f $unit ] || exit 0
+mkdir -p "$1/virtax-worker.service.d"
+{
+	echo '[Service]'
+	echo "ExecStartPre=$ours/prepare"
+	echo 'ExecStart='
+	sed -n "s#--kernel $theirs/bzImage#--kernel $ours/bzImage#
+		s#--assets $theirs/assets#--assets $ours/assets#
+		/^ExecStart=/p" $unit
+} >"$1/virtax-worker.service.d/mangrove.conf"

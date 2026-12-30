@@ -1,0 +1,49 @@
+#!/bin/bash
+# Stages a trial of Mangrove's kernel that fails, to see the server come back on the kernel it had.
+#
+#   sudo tests/fallback kvm     the kernel on trial comes up without /dev/kvm
+#   sudo tests/fallback panic   the kernel on trial panics as it boots
+#   sudo tests/fallback clear   takes the staging away
+#
+# Run one of the first two on a server that has no Mangrove yet, then "mangrove up". The
+# server restarts into the trial, the trial fails, and the server is back on its own
+# kernel: some six minutes later for kvm, a minute later for panic. "mangrove status" says
+# so, and for panic /var/tmp/mangrove-panic has the kernel that panicked and when.
+set -euo pipefail
+
+rule=/etc/modprobe.d/mangrove-test.conf
+unit=/etc/systemd/system/mangrove-test-panic.service
+mark=/var/tmp/mangrove-panic
+
+case ${1:-} in
+kvm | panic | clear) [ "$(id -u)" = 0 ] || { echo "run it as root: sudo $0 $1" >&2; exit 1; } ;;
+esac
+
+case ${1:-} in
+kvm)
+	echo 'install kvm-pvm /bin/false' >"$rule"
+	;;
+panic)
+	# Only on Mangrove's kernel: it writes down who it is and the time, then panics.
+	cat >"$unit" <<-UNIT
+		[Unit]
+		Description=Mangrove's test: the kernel on trial panics
+		DefaultDependencies=no
+		After=local-fs.target
+		ConditionKernelVersion=*-mangrove
+		[Service]
+		Type=oneshot
+		ExecStart=/bin/sh -c 'echo "\$\$(uname -r) panics at \$\$(date -u +%%T)" >$mark; sync; echo c >/proc/sysrq-trigger'
+		[Install]
+		WantedBy=sysinit.target
+	UNIT
+	systemctl daemon-reload
+	systemctl enable -q mangrove-test-panic.service
+	;;
+clear)
+	systemctl disable -q mangrove-test-panic.service 2>/dev/null || true
+	rm -f "$rule" "$unit" "$mark"
+	systemctl daemon-reload
+	;;
+*) sed -n '2,10s/^# \{0,1\}//p' "$0" ;;
+esac

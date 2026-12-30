@@ -1,0 +1,20 @@
+│ Waiting for the disk dsk_07eb5cceb702ef0cab99…
+│ Creating machine mch_fb5f497c52c1e4c24901
+04:32:26 ok: machine plain is mch_fb5f497c52c1e4c24901
+│ Waiting for the disk dsk_1e558701254e3f732834…
+│ Creating machine mch_7183a8ffe0035338a457
+04:32:30 ok: machine spare is mch_7183a8ffe0035338a457
+│ Waiting for the disk dsk_95ddc165a232c210d33e…
+│ Creating machine mch_de8c4a89723540fc6ac6
+04:32:34 ok: machine cs is mch_de8c4a89723540fc6ac6
+│ 8.9 KiB of 8.9 KiB04:32:36 ok: a 32-bit program runs in cs
+│ Waiting for the disk dsk_e254cd76e646f9487408…
+│ Creating machine mch_1af0c56d5b9434fc92d1
+04:32:39 ok: machine tls is mch_1af0c56d5b9434fc92d1
+│ 8.9 KiB of 8.9 KiB04:32:42 ok: a 32-bit program runs in tls
+04:32:42 ok: plain is hibernated, in 308 ms
+04:32:43 ok: spare is hibernated, in 745 ms
+04:32:44 ok: cs is hibernated, in 942 ms
+04:32:45 ok: tls is hibernated, in 951 ms
+04:32:45 PASS
+

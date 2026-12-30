@@ -1,0 +1,148 @@
+Script started on 2026-12-30 09:27:24+00:00 [COMMAND="export TERM=xterm-256color; stty cols 140 rows 40; cd ~/mangrove && tests/proof --replace" <not executed on terminal>]
+# Warning: iptables-legacy tables present, use iptables-legacy to see them
+the caller is 172.31.0.3, a neighbour of 172.31.7.230 on ens5
+kernel 7.4.0-mangrove, virtax 0.1.27, machines in 10.128.0.0/10
+Warning: Permanently added '172.31.7.230' (ED25519) to the list of known hosts.
+  [SINGLE] taken down: 0 units, 0 vmms left
+  units 
+  files 
+  programs 
+  module 
+  links 
+  netns caller 
+  nft table ip filter table ip nat table ip prized_cve_98432 table ip6 filter table ip6 nat 
+  bpf 
+  tcx 0
+  forward 1
+  reserved 
+  addresses docker0 172.17.0.1/16 ens5 172.31.7.230/20 wg0 10.77.249.1/32 
+  listening 0.0.0.0:51820 10.77.249.1:7377 127.0.0.1:323 127.0.0.1:7379 [::]:51820 
+  packages 1086
+  home 01-get.sh 02-guest.sh 03-host.sh 04-rust.sh 05-zig.sh 06-vmm.sh 07-smoke.sh 08-install-host.sh 09-module.sh 10-config.sh 12-try.sh 13-swap.sh 14-proof.sh 15-guest-install.sh 16-trace.sh 17-proof-run.sh 18-caller.sh 19-host2.sh 20-config2.sh 21-fault6.sh 22-module.sh 23-install-host.sh 24-after-boot.sh 25-caller-check.sh 26-guest-install.sh 27-pack.sh 28-clean.sh 29-variants.sh 31-late.sh 33-build-variants.sh 35-faults.sh 36-ci.sh 37-loads.sh 38-ci-resume.sh 40-down1.sh 41-down2.sh 42-refusal.sh 43-fallback.sh 44-fallback-after.sh 45-up.sh 46-up-after.sh 47-journal.sh 48-restart.sh 49-soak.sh 50-pool.sh 51-forks-trace.sh 52-six.sh Kbuild.guest-module b bin ci config.new faults forks.c forks.sh forks2.sh forks3.sh k log mangrove mangrove.tar out proof.conf rec rel release repo.tgz results results-repo six.diff src t uat.tgz v vxenv w 
+09:27:55 machines are given 10.128.0.0/10: a host's own address is in the installer's 10.64.0.0/10
+09:27:56 known: no PROOF_BLINK_OCI: the blink host service is left out
+      virtax-node[worker]: this host forwards packets already: left as it is
+      virtax-node[ingress]: this host forwards packets already: left as it is
+    Virtax 0.1.27 is up!
+figure: up_seconds 71
+[1mNAME[0m       [1mKIND[0m     [1mARCHITECTURE[0m  [1mADDRESS[0m         [1mMEMBERSHIP[0m  [1mPLACEMENT[0m  [1mHEALTH[0m  [1mBUILD[0m             [1mRULES[0m
+[35mctl-0[0m      control  x86-64        10.255.255.251                                 c4473dc9b62ba4b2  5-15
+[35mingress-0[0m  ingress  x86-64        10.255.255.250  serving                alive   c4473dc9b62ba4b2  5-15
+[35mworker-0[0m   worker   x86-64        10.255.255.249  serving     included   alive   c4473dc9b62ba4b2  5-15
+[34m│[0m Waiting for the disk dsk_63f4125a8ce457aadce3…
+[34m│[0m Creating machine mch_ac4f5e19a28c5a958c88
+figure: cold_boot_ms 1223
+[34m│[0m Waiting for the disk dsk_d13518f4ff8d7451a172…
+[34m│[0m Creating machine mch_c6e097ed2548425378b9
+09:29:14 ok: the machine runs x86_64
+09:29:14 ok: its PID 1 is its own command
+figure: guest_kernel_x86-64 6.18.66
+figure: guest_config_y_x86-64 1917
+figure: guest_config_m_x86-64 0
+09:29:14 ok: it finds names
+09:29:15 ok: it reaches the outside
+figure: port_answers_ms_m1 11
+09:29:15 ok: public port 30064 answers from here after 11 ms: page of m1
+09:29:17 ok: resized to 2 processors and 2 GiB: online 0-1, MemTotal 984728 -> 2033304 kB, seen in 2 s
+figure: resize_x86-64_to_2_seconds 2
+09:29:20 ok: resized to 4 processors and 4 GiB: online 0-3, MemTotal 2033304 -> 4130456 kB, seen in 3 s
+figure: resize_x86-64_to_4_seconds 3
+09:29:20 ok: resized to 1 processors and 1 GiB: online 0, MemTotal 4130456 -> 984728 kB, seen in 0 s
+figure: resize_x86-64_to_1_seconds 0
+[34m│[0m Hibernating machine mch_ac4f5e19a28c5a958c88
+[34m│[0m Waking machine mch_ac4f5e19a28c5a958c88
+figure: hibernate_ms_a_running_machine 258
+figure: wake_ms_a_running_machine 89
+09:29:24 ok: a running machine, after hibernate and wake: the note is kept and the counter goes on (3 -> 5)
+[34m│[0m Waiting for the point pnt_c6dc13ba3d0060f238cb…
+[34m│[0m Waiting for the disk dsk_1a6602fdf81724e69048…
+[34m│[0m Creating machine mch_dcebadf7f600733ec298
+09:29:27 ok: the machine from the point: the note is kept and the counter goes on (5 -> 7)
+[34m│[0m Waiting for the disk dsk_4ffda73c7efdfb08d437…
+figure: plug_disk_mounted_seconds 1
+09:29:35 ok: a disk plugged into a running machine, written, unplugged and plugged into another running machine: the same sum 7c2b6ae1c348
+09:29:36 ok: the plugged net's address 10.128.0.5 appears
+09:29:36 m1 is on worker-0: its taps are counted on SINGLE
+09:29:38 ok: the host has a tap more (3 -> 4): virtax-x9f0c31b carries the plugged net
+09:29:42 ok: ping both ways over the plugged net
+09:29:42 ok: a page fetched in over the plugged net, to its address
+09:29:42 ok: a page fetched out over the plugged net, sent from its address
+09:29:42 ok: unplugged: eth1 and its address are gone inside
+09:29:47 ok: the host's tap virtax-x9f0c31b is gone 5 s after
+09:29:50 ok: the old address no longer answers
+[34m│[0m Waiting for the disk dsk_4cf189e2f6ab1850dbb0…
+[34m│[0m Waiting for the disk dsk_06072113540c15d54d04…
+figure: plug_after_create_ms 29
+09:29:52 while it starts, vx shows:  Name: quick; Phase: stopped → running; quick block dsk_06072113540c15d54d04 /quick;
+09:29:53 ok: the disk plugged at create is there and writable
+[34m│[0m Waiting for the disk dsk_f6e324f2e74c10d9cc62…
+[34m│[0m Hibernating machine mch_ac4f5e19a28c5a958c88
+[34m│[0m Waking machine mch_ac4f5e19a28c5a958c88
+figure: hibernate_ms_with_a_plugged_disk_and_net 210
+figure: wake_ms_with_a_plugged_disk_and_net 110
+09:29:58 ok: with a plugged disk and net, after hibernate and wake: the note is kept and the counter goes on (36 -> 38)
+09:29:58 ok: the plugged disk keeps its file across the wake (3b73dcab18b6)
+09:29:58 ok: the plugged net carries a page after the wake
+09:29:58 ok: memory resized after a wake with plugged devices: MemTotal 984728 -> 2033304 kB in 0 s
+09:29:58 known: the public port of a machine with a second net plugged (its default route may follow the plugged net): page of m1
+[34m│[0m Waiting for the point pnt_586f0ff230bf7b0b5807…
+[34m│[0m Waiting for the disk dsk_6ae929066e7ec79711ea…
+[34m│[0m Waiting for the disk dsk_aa77877cac5ba294e69a…
+[34m│[0m Creating machine mch_b33ad94236dd2517b417
+09:30:01 ok: the machine from the point: the note is kept and the counter goes on (38 -> 40)
+09:30:01 ok: the machine from the point has the plugged disk's file
+09:30:01 ok: the machine from the point answers over its second net
+[34m│[0m Stopping machine mch_ac4f5e19a28c5a958c88
+[34m│[0m Starting machine mch_ac4f5e19a28c5a958c88
+figure: stop_start_ms 11416
+09:30:12 ok: a machine stopped and started answers inside again
+09:30:12 skipped: live moves: one worker has nowhere to move a machine
+[34m│[0m Waiting for the disk dsk_f8467b74b643ac00e12b…
+[34m│[0m Creating machine mch_245164cdff98d93b8a33
+[34m│[0m Waiting for the disk dsk_e364b69188848c2989f1…
+[34m│[0m Creating machine mch_7b146ea205b0c1693e52
+[2K[34m│[0m 64 KiB of 3 MiB[2K[34m│[0m 3 MiB of 3 MiB[2K[2K[34m│[0m 64 KiB of 3 MiB[2K[34m│[0m 3 MiB of 3 MiB[2K09:30:16 reach: A 10.128.0.6, B 10.128.0.9, A's public ports 172.31.7.230:31514 (tcp) and 172.31.7.230:31075 (udp)
+09:30:16 ok: reach: TCP, public then direct: ten calls, each answered from where it was called, the direct ones seen as B's own
+09:30:16 ok: reach: TCP, direct then public: ten calls, each answered from where it was called, the direct ones seen as B's own
+09:30:17 ok: reach: UDP, public then direct: ten calls, each answered from where it was called, the direct ones seen as B's own
+09:30:17 ok: reach: UDP, direct then public: ten calls, each answered from where it was called, the direct ones seen as B's own
+09:30:31 ok: reach: TCP, a late segment of the public call reaching A after the direct call opened: the direct call answered, ten times
+figure: reach_direct_after_public_tcp_us_median 1033
+figure: reach_direct_after_public_tcp_us_worst 1148
+figure: reach_direct_after_public_udp_us_median 374
+figure: reach_direct_after_public_udp_us_worst 395
+09:30:31 ok: reach: A reaches its own public port by TCP, answered from 172.31.7.230:31514
+figure: own_port_round_trip_us 1214
+09:30:31 ok: reach: A reaches its own public port by UDP, answered from 172.31.7.230:31075
+09:30:31 ok: reach: 4 MiB each way through A's own public port, the same sums
+figure: own_port_4mib_seconds 0.070
+09:30:31 ok: reach: 4 MiB each way from B through A's public port, the same sums
+  [SINGLE] taken down: 0 units, 0 vmms left
+09:30:41 ok: SINGLE is as it was before (packages 1086 -> 1086)
+09:30:41 figures:
+  up_seconds 71
+  cold_boot_ms 1223
+  guest_kernel_x86-64 6.18.66
+  guest_config_y_x86-64 1917
+  guest_config_m_x86-64 0
+  port_answers_ms_m1 11
+  resize_x86-64_to_2_seconds 2
+  resize_x86-64_to_4_seconds 3
+  resize_x86-64_to_1_seconds 0
+  hibernate_ms_a_running_machine 258
+  wake_ms_a_running_machine 89
+  plug_disk_mounted_seconds 1
+  plug_after_create_ms 29
+  hibernate_ms_with_a_plugged_disk_and_net 210
+  wake_ms_with_a_plugged_disk_and_net 110
+  stop_start_ms 11416
+  reach_direct_after_public_tcp_us_median 1033
+  reach_direct_after_public_tcp_us_worst 1148
+  reach_direct_after_public_udp_us_median 374
+  reach_direct_after_public_udp_us_worst 395
+  own_port_round_trip_us 1214
+  own_port_4mib_seconds 0.070
+09:30:41 run's files: /home/doppel/.cache/virtax/hosts-proof/single-20261230T092753-b9TtWi
+PASS
+
+Script done on 2026-12-30 09:30:41+00:00 [COMMAND_EXIT_CODE="0"]

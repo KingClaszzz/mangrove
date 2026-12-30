@@ -1,0 +1,83 @@
+Subject: [PATCH 2/6] KVM: PVM: Keep the time of a guest that is restored
+
+A PVM guest reads the TSC of the host. PVM drops the offset that KVM gives it to
+make the TSC of a restored guest go on where it was. The TSC of a guest that is
+saved, and restored after a reboot of the host, thus falls back by the time that
+the host had been up. Two things stop in the guest until the TSC is there again,
+which can take days:
+
+- its clock, when it is the TSC. Do not offer an invariant TSC, so that the guest
+  takes kvm-clock, which KVM restores.
+- its timer. The deadline that the VMM restores is on the TSC of before. Move it
+  by the offset that PVM drops.
+
+A guest can also be saved after it has read the TSC and before it has set its
+deadline. Fire within a second of the first deadline that a restored guest sets.
+
+---
+diff --git a/arch/x86/kvm/pvm/pvm.c b/arch/x86/kvm/pvm/pvm.c
+--- a/arch/x86/kvm/pvm/pvm.c
++++ b/arch/x86/kvm/pvm/pvm.c
+@@ -879,6 +879,7 @@ static u64 pvm_get_l2_tsc_multiplier(struct kvm_vcpu *vcpu)
+ 
+ static void pvm_write_tsc_offset(struct kvm_vcpu *vcpu)
+ {
++	to_pvm(vcpu)->tsc_ahead = vcpu->arch.l1_tsc_offset;
+ 	// TODO: add proper ABI and make guest use host TSC
+ 	vcpu->arch.tsc_offset = 0;
+ 	vcpu->arch.l1_tsc_offset = 0;
+@@ -1066,6 +1067,28 @@ static int pvm_set_msr(struct kvm_vcpu *vcpu, struct msr_data *msr_info)
+ 	u64 data = msr_info->data;
+ 
+ 	switch (msr_index) {
++	case MSR_IA32_TSC_DEADLINE:
++		if (msr_info->host_initiated) {
++			/*
++			 * The VMM counts from the TSC that it has just set, the
++			 * guest from that of the host. After a reboot of the
++			 * host they can be days apart, and so late would the
++			 * timer fire.
++			 */
++			if (data)
++				msr_info->data = max_t(s64, data - pvm->tsc_ahead, 1);
++		} else if (pvm->tsc_ahead) {
++			/*
++			 * The guest may have read the TSC right before it was
++			 * saved. Its first deadline is a second away at most: a
++			 * timer that is early does no harm, the guest sets it
++			 * again.
++			 */
++			msr_info->data = min(data, rdtsc() + 1000ULL * tsc_khz);
++			pvm->tsc_ahead = 0;
++		}
++		ret = kvm_set_msr_common(vcpu, msr_info);
++		break;
+ 	case MSR_FS_BASE:
+ 		pvm_write_guest_fs_base(pvm, data);
+ 		break;
+@@ -3104,6 +3127,13 @@ static __init void pvm_set_cpu_caps(void)
+ 	kvm_cpu_cap_clear(X86_FEATURE_AMD_IBRS);
+ 	kvm_cpu_cap_clear(X86_FEATURE_AMD_SSBD);
+ 
++	/*
++	 * A guest that was saved goes on with another TSC, which is behind its
++	 * own when the host was rebooted. Do not call it invariant: the guest
++	 * then takes the time from kvm-clock, which KVM does restore.
++	 */
++	kvm_cpu_cap_clear(X86_FEATURE_CONSTANT_TSC);
++
+ 	/* PVM hypervisor hasn't implemented LAM so far */
+ 	kvm_cpu_cap_clear(X86_FEATURE_LAM);
+ 
+diff --git a/arch/x86/kvm/pvm/pvm.h b/arch/x86/kvm/pvm/pvm.h
+--- a/arch/x86/kvm/pvm/pvm.h
++++ b/arch/x86/kvm/pvm/pvm.h
+@@ -136,6 +136,8 @@ struct vcpu_pvm {
+ 	u64 unused_MSR_IA32_BNDCFGS;
+ 	u64 msr_kernel_gs_base;
+ 	u64 msr_tsc_aux;
++	/* The TSC offset that KVM asked for last, which the guest does not get. */
++	u64 tsc_ahead;
+ 	/*
+ 	 * Only bits masked by msr_ia32_feature_control_valid_bits can be set in
+ 	 * msr_ia32_feature_control. FEAT_CTL_LOCKED is always included

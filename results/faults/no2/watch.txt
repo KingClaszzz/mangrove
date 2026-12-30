@@ -1,0 +1,10 @@
+t+0s uptime 131s plain=18 spare=14 cs=- tls=-
+t+25s uptime 156s plain=18 spare=14 cs=- tls=-
+t+50s uptime 182s plain=18 spare=14 cs=- tls=-
+t+75s uptime 207s plain=18 spare=14 cs=- tls=-
+t+100s uptime 232s plain=18 spare=14 cs=- tls=-
+t+125s uptime 257s plain=18 spare=14 cs=- tls=-
+t+150s uptime 282s plain=18 spare=14 cs=- tls=-
+t+175s uptime 307s plain=18 spare=14 cs=- tls=-
+t+201s uptime 332s plain=27 spare=23 cs=20 tls=14
+t+216s uptime 347s plain=42 spare=38 cs=35 tls=29

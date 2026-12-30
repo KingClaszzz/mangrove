@@ -1,0 +1,66 @@
+Script started on 2026-12-30 14:27:57+00:00 [COMMAND="export TERM=xterm-256color; stty cols 140 rows 40; source ~/vxenv; cd ~/mangrove; tests/cost; tests/cost; tests/cost" <not executed on terminal>]
+On the server itself:
+figure: sums_ms 506
+figure: system_call_ns 328
+figure: page_fault_ns 1693
+figure: new_process_us 91
+figure: turn_between_processes_ns 7843
+[34m│[0m Waiting for the disk dsk_e8ea72ba899f393bd55c…
+[34m│[0m Creating machine mch_286304e958b3d4207f79
+[2K[34m│[0m 64 KiB of 772.1 KiB[2K[34m│[0m 772.1 KiB of 772.1 KiB[2KIn a machine:
+figure: sums_ms 510
+figure: system_call_ns 322
+figure: page_fault_ns 10287
+figure: new_process_us 453
+figure: turn_between_processes_ns 18412
+
+                                 server    machine    times
+new_process_us                       91        453     4.98
+page_fault_ns                      1693      10287     6.08
+sums_ms                             506        510     1.01
+system_call_ns                      328        322     0.98
+turn_between_processes_ns          7843      18412     2.35
+On the server itself:
+figure: sums_ms 506
+figure: system_call_ns 326
+figure: page_fault_ns 1713
+figure: new_process_us 92
+figure: turn_between_processes_ns 7826
+[34m│[0m Waiting for the disk dsk_5d851a0bb1345276ae2d…
+[34m│[0m Creating machine mch_dcc6518d929426c24dda
+[2K[34m│[0m 64 KiB of 772.1 KiB[2K[34m│[0m 772.1 KiB of 772.1 KiB[2KIn a machine:
+figure: sums_ms 509
+figure: system_call_ns 321
+figure: page_fault_ns 10358
+figure: new_process_us 448
+figure: turn_between_processes_ns 18345
+
+                                 server    machine    times
+new_process_us                       92        448     4.87
+page_fault_ns                      1713      10358     6.05
+sums_ms                             506        509     1.01
+system_call_ns                      326        321     0.98
+turn_between_processes_ns          7826      18345     2.34
+On the server itself:
+figure: sums_ms 506
+figure: system_call_ns 326
+figure: page_fault_ns 1717
+figure: new_process_us 91
+figure: turn_between_processes_ns 7865
+[34m│[0m Waiting for the disk dsk_13d88011037e612f71d1…
+[34m│[0m Creating machine mch_7f361e983b2c858c3286
+[2K[34m│[0m 64 KiB of 772.1 KiB[2K[34m│[0m 772.1 KiB of 772.1 KiB[2KIn a machine:
+figure: sums_ms 509
+figure: system_call_ns 321
+figure: page_fault_ns 10260
+figure: new_process_us 443
+figure: turn_between_processes_ns 18418
+
+                                 server    machine    times
+new_process_us                       91        443     4.87
+page_fault_ns                      1717      10260     5.98
+sums_ms                             506        509     1.01
+system_call_ns                      326        321     0.98
+turn_between_processes_ns          7865      18418     2.34
+
+Script done on 2026-12-30 14:29:18+00:00 [COMMAND_EXIT_CODE="0"]

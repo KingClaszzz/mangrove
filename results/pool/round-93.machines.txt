@@ -1,0 +1,5 @@
+ID                        NAME         KIND  PHASE                 CPUS  MEMORY  WORKER
+mch_5011382fe0280204ade3  saved-plain  oci   running → hibernated  1     1 GiB   worker-0
+mch_c4cd56e1b48b1d174726  saved-spare  oci   running               4     1 GiB   worker-0
+mch_b1c1158809bd0d0be3a5  saved-cs     oci   running               1     1 GiB   worker-0
+mch_98db27d42c6ad833bc64  saved-tls    oci   running               1     1 GiB   worker-0

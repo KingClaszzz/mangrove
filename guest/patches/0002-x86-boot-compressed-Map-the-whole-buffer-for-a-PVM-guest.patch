@@ -1,0 +1,42 @@
+Subject: [PATCH] x86/boot/compressed: Map the whole buffer for a PVM guest
+
+The decompressor maps its own image, the boot parameters and the command line,
+and leaves the buffer that the kernel is decompressed into to its page fault
+handler. A PVM guest cannot take a page fault there: it runs in PVM mode and has
+not told the hypervisor where its events go, so KVM answers the fault with a
+triple fault and the guest starts over, without a line on its console.
+
+A guest that enters at startup_32() does not see this, because that entry maps
+the first 4 GiB before long mode. A loader that follows the 64-bit boot protocol
+enters at startup_64() with its own page table, and initialize_identity_maps()
+replaces it with a table that holds only the three ranges above. virtax's VMM
+enters this way. With KVM's tracepoints the last events of such a
+guest are the write to CR3, a fault on the first byte of the buffer (0x1000000,
+error code 2), the injected #PF and KVM_EXIT_SHUTDOWN.
+
+Map the buffer at the start, when the guest is one of PVM. It ends where the
+image ends and is init_size long: that is where startup_64() copied the image.
+
+---
+diff --git a/arch/x86/boot/compressed/ident_map_64.c b/arch/x86/boot/compressed/ident_map_64.c
+--- a/arch/x86/boot/compressed/ident_map_64.c
++++ b/arch/x86/boot/compressed/ident_map_64.c
+@@ -160,6 +160,18 @@
+ 	 */
+ 	kernel_add_identity_map((unsigned long)_head, (unsigned long)_end);
+ 	boot_params_ptr = rmode;
++	/*
++	 * A PVM guest cannot take a page fault here: it has not told the
++	 * hypervisor where its events go, so the fault ends the guest. The
++	 * buffer that the kernel is decompressed into is mapped by the page
++	 * fault handler, unless startup_32() has mapped the first 4 GiB. A
++	 * loader that enters at startup_64() gets no such table. Map the buffer
++	 * now: it ends where this image ends and is init_size long, as
++	 * startup_64() placed it.
++	 */
++	if (IS_ENABLED(CONFIG_PVM_GUEST) && pvm_detected)
++		kernel_add_identity_map((unsigned long)_end - boot_params_ptr->hdr.init_size,
++					(unsigned long)_end);
+ 	kernel_add_identity_map((unsigned long)boot_params_ptr,
+ 				(unsigned long)(boot_params_ptr + 1));
+ 	cmdline = get_cmd_line_ptr();

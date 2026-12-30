@@ -1,0 +1,43 @@
+#!/bin/bash
+# What a new process costs in a machine, for eight starts of the same program.
+#
+#   sudo -E tests/forks     for each start: the microseconds a fork, an exit and a wait took, how many writes KVM
+#                           emulated for each new process, and where the kernel put the program's vdso and stack
+#
+# The program is tests/forks.c. Without host patch 6 a start is slow or fast as a whole, by where its memory
+# happens to be: results/cost/new-process has both. It needs vx, jq and gcc, root for KVM's counters in debugfs,
+# and the cluster's VIRTAX_API and VIRTAX_API_KEY in the environment.
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+[ "$(id -u)" = 0 ] || { echo "forks: KVM's counters are root's to read: sudo -E tests/forks" >&2; exit 2; }
+work=$(mktemp -d)
+image=${FORKS_IMAGE:-docker.io/library/busybox:1.37}
+disk="" machine=""
+# virtax removes a machine that is stopped, and a disk that no machine has.
+gone() {
+	if [ -n "$machine" ]; then
+		vx machine stop "$machine" --wait >/dev/null 2>&1
+		vx machine remove "$machine" --disks all >/dev/null 2>&1
+	elif [ -n "$disk" ]; then
+		vx disk remove "$disk" >/dev/null 2>&1
+	fi
+	find "$work" -delete
+}
+trap gone EXIT
+
+gcc -O2 -static -o "$work/forks" "$here/forks.c"
+disk=$(vx --json disk from-image "$image" --architecture x86-64 --name forks | jq -r .id)
+vx disk wait "$disk" >/dev/null
+machine=$(vx --json machine create "$disk" --name forks --cpus 1 --memory 2G --wait -- sleep infinity | jq -r .id)
+vx machine fs write "$machine" /forks --mode 755 --input "$work/forks" >/dev/null
+# KVM keeps a machine's counters in a folder of debugfs; the newest is this machine's.
+vm=$(ls -dt /sys/kernel/debug/kvm/*-*/ | head -n 1)
+for start in 1 2 3 4 5 6 7 8; do
+	was=$(cat "$vm/mmu_pte_write")
+	vx machine exec "$machine" -- /forks </dev/null >"$work/out"
+	awk -v writes=$(($(cat "$vm/mmu_pte_write") - was)) -v start=$start '
+		{ v[$1] = $2 }
+		END { printf "start %d: %3d us a process, %3d writes emulated for each; vdso at %s, stack at %s\n",
+			start, v["new_process_us"], writes / v["processes"], v["vdso"], v["stack"] }' "$work/out"
+done

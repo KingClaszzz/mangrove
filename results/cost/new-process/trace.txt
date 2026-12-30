@@ -1,0 +1,41 @@
+# One second of KVM's tracepoints while a machine makes new processes, on the modules without host patch 6:
+#   trace-cmd record -e kvm:kvm_emulate_insn -e kvmmmu sleep 1
+# The lines are trace-cmd's, without the task, the CPU and the time, and without the kvm_mmu_paging_element
+# lines that follow each walk. Its plugin prints a shadow page as: level, quadrant, access, ..., root and how
+# many hold it.
+#
+# A start that is slow. The guest clears the page of a new top-level page table, at ffffec0005dad000, with
+# "rep stos" (f3 48 ab). KVM finds one shadow page of it, a root that is held (root 1), and then emulates
+# every one of the 512 writes, with a walk of the guest's page tables for each:
+kvm_mmu_pagetable_walk: addr ffffec0005dad000 pferr 3 P|W
+kvm_mmu_pagetable_walk: addr fffffbff825b0dab pferr 10 F
+kvm_emulate_insn:     0:fffffbff825b0dab: f3 48 ab
+kvm_mmu_pagetable_walk: addr ffffec0005dad000 pferr 2 W
+kvm_mmu_prepare_zap_page: 4 q0 w-x invalid !pae !nxe wp smep root 1 sync
+kvm_mmu_pagetable_walk: addr ffffec0005dad000 pferr 2 W
+kvm_mmu_pagetable_walk: addr ffffec0005dad008 pferr 2 W
+kvm_mmu_pagetable_walk: addr ffffec0005dad010 pferr 2 W
+        ... about 510 more lines like these, the address 8 bytes on each time ...
+kvm_mmu_spte_requested: gfn 5dad pfn 1bf37b level 1 access 3
+kvm_mmu_set_spte:     gfn 5dad spte 80000001bf37be67 (rw-u) level 1 at 18df7cd68
+kvm_mmu_pagetable_walk: addr ffffec0005d55000 pferr 3 P|W
+kvm_mmu_pagetable_walk: addr fffffbff825b0dab pferr 10 F
+#
+# A start that is fast: the same clear, of the page at ffffec0045431000. KVM finds three shadow pages of it,
+# the first one held by nobody (root 0), unprotects the page and lets the CPU run the instruction again. The
+# fault that follows maps the page writable, and the guest clears it by itself:
+kvm_mmu_pagetable_walk: addr ffffec0045431000 pferr 3 P|W
+kvm_mmu_pagetable_walk: addr fffffbff825b0dab pferr 10 F
+kvm_emulate_insn:     0:fffffbff825b0dab: f3 48 ab
+kvm_mmu_pagetable_walk: addr ffffec0045431000 pferr 2 W
+kvm_mmu_prepare_zap_page: 4 q0 wux invalid !pae !nxe wp smep root 0 sync
+kvm_mmu_prepare_zap_page: 4 q0 w-x invalid !pae !nxe wp smep root 1 sync
+kvm_mmu_prepare_zap_page: 4 q0 w-x invalid !pae nxe wp smep root 0 sync
+kvm_mmu_pagetable_walk: addr ffffec0045431000 pferr 3 P|W
+kvm_mmu_spte_requested: gfn 45431 pfn 19aa4f level 1 access 3
+kvm_mmu_set_spte:     gfn 45431 spte 800000019aa4fe67 (rw-u) level 1 at 1a41e3188
+#
+# Counted over the traced second, "rep stos" that KVM was asked to emulate, and those followed by more than
+# 100 walks before the next emulated instruction:
+#   slow start: 3646, 740
+#   fast start: 7833, 0

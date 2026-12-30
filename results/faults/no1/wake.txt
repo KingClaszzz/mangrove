@@ -1,0 +1,7 @@
+04:09:04 the server was restarted since put, 18 s ago; kernel 7.4.0-mangrove then, 7.4.0-mangrove now
+04:09:36 FAILED: plain does not wake:  Waking machine mch_3d42d698c3d5adf0fde3 Waiting for: its worker could not start it, once since 04:09 UTC: this host does not take the machine's MSR 0x4b564df0; it is started again at 04:09 UTC Waiting for: its worker could not start it, 2 times since 04:09 UTC: this host does not take the machine's
+04:10:06 FAILED: spare does not wake:  Waking machine mch_41ada03e28f051b16ba3 Waiting for: its worker could not start it, once since 04:09 UTC: this host does not take the machine's MSR 0x4b564df0; it is started again at 04:09 UTC Waiting for: its worker could not start it, 2 times since 04:09 UTC: this host does not take the machine's
+04:10:36 FAILED: cs does not wake:  Waking machine mch_e33ca71634dfb8ba879b Waiting for: its worker could not start it, once since 04:10 UTC: this host does not take the machine's MSR 0x4b564df0; it is started again at 04:10 UTC Waiting for: its worker could not start it, 2 times since 04:10 UTC: this host does not take the machine's
+04:11:06 FAILED: tls does not wake:  Waking machine mch_4584475029fcabf63c7a Waiting for: its worker could not start it, once since 04:10 UTC: this host does not take the machine's MSR 0x4b564df0; it is started again at 04:10 UTC Waiting for: its worker could not start it, 2 times since 04:10 UTC: this host does not take the machine's
+04:11:06 FAIL (4)
+

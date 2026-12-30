@@ -1,0 +1,6 @@
+$ uname -r
+7.4.0-mangrove
+$ sudo ./mangrove down
+virtax is stopped. Its machines and their disks stay in /var/lib/virtax; a machine that still runs ends with the restart.
+The next restart brings kernel 7.0.0-1015-aws. Run mangrove down again after it, to remove what is left.
+(exit 0)

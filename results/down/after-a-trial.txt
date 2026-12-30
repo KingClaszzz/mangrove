@@ -1,0 +1,14 @@
+$ uname -r
+7.0.0-1015-aws
+$ dpkg -l | grep -c mangrove
+2
+$ sudo ./mangrove down
+Mangrove is off this server. virtax's files and the machines' disks are still here, and mangrove up brings them back.
+(exit 0)
+$ dpkg -l | grep -c mangrove
+0
+$ ls /boot | grep -c mangrove
+0
+$ ./mangrove check
+This server has no KVM. virtax can run on it with Mangrove.
+(exit 0)

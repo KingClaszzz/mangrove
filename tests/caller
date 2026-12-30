@@ -1,0 +1,78 @@
+#!/bin/bash
+# A second computer for virtax's release proof, on a server that has none beside it.
+#
+# installer/try/hosts-proof is made to run on another computer than the host it proves. It calls the host's public
+# ports, and a single node hands those to its ingress node only where they arrive by the card: its program
+# to_the_ingress sits on the card's ingress. A call the host makes to itself never comes by the card.
+#
+# This makes a network namespace with an address of the host's own subnet and puts what it sends on the card's
+# receive path (tc's mirred), so the host gets a neighbour's packets. What the host's ingress node answers leaves by
+# the card, as it would for a neighbour, and is turned to the namespace there. Nothing of it reaches the wire.
+#
+#   sudo tests/caller up | down | run COMMAND...      CALLER=ADDRESS to choose the address
+set -euo pipefail
+ns=caller near=c0 far=c1 gate=02:63:61:6c:6c:00 mac=02:63:61:6c:6c:01 mine=/run/mangrove-caller
+card=$(ip -o -4 route get 1.1.1.1 | sed -n 's/.* dev \([^ ]*\).*/\1/p')
+host=$(ip -o -4 route get 1.1.1.1 | sed -n 's/.* src \([^ ]*\).*/\1/p')
+# The fourth address of the subnet unless told: AWS keeps it for itself, so no neighbour has it.
+caller=${CALLER:-$(ip -o -4 addr show dev "$card" | awk -v h="$host" '$4 ~ "^"h"/" { split($4, a, "/"); split(a[1], o, "."); n = ((o[1]*256+o[2])*256+o[3])*256+o[4]; m = 2^(32-a[2]); n = n - n % m + 3; printf "%d.%d.%d.%d\n", int(n/16777216), int(n/65536)%256, int(n/256)%256, n%256; exit }')}
+forward=FORWARD
+iptables -S DOCKER-USER >/dev/null 2>&1 && forward=DOCKER-USER
+
+up() {
+    [ ! -e /run/netns/$ns ] || { echo "the caller is up already ($caller)"; return; }
+    mkdir -p $mine
+    ip netns add $ns
+    # Both ends get their hardware addresses here: udev gives a new one to a link that comes without.
+    ip link add $near address $gate type veth peer name $far address $mac netns $ns
+    ip link set $near up
+    ip -n $ns link set $far up
+    ip -n $ns link set lo up
+    ip -n $ns addr add "$caller/32" dev $far
+    ip -n $ns route add "$host/32" dev $far
+    ip -n $ns route add default via "$host" dev $far
+    # Nobody answers the namespace's ARP on the card's receive path: it is told where the host is.
+    ip -n $ns neigh replace "$host" lladdr $gate dev $far nud permanent
+    # The host may tell the namespace of a shorter way (its packets come and go by one card): it has none.
+    ip netns exec $ns sysctl -qw net.ipv4.conf.all.accept_redirects=0 net.ipv4.conf.$far.accept_redirects=0
+    # What the host itself answers goes straight back. What its ingress node answers leaves by the card, where the
+    # caller is a neighbour with this hardware address.
+    ip route add "$caller/32" dev $near
+    ip neigh replace "$caller" lladdr $mac dev "$card" nud permanent
+    tc qdisc add dev $near clsact
+    tc filter add dev $near ingress pref 1 protocol ip matchall action mirred ingress redirect dev "$card"
+    if ! tc qdisc show dev "$card" | grep -q clsact; then tc qdisc add dev "$card" clsact; touch $mine/qdisc; fi
+    tc filter add dev "$card" egress pref 4711 protocol ip flower dst_ip "$caller/32" action mirred egress redirect dev $near
+    # The caller reaches the rest of the world as the host does.
+    iptables -t nat -A POSTROUTING -s "$caller/32" -o "$card" -j MASQUERADE
+    iptables -I $forward -s "$caller/32" -j ACCEPT
+    iptables -I $forward -d "$caller/32" -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+    mkdir -p /etc/netns/$ns
+    echo 'nameserver 1.1.1.1' >/etc/netns/$ns/resolv.conf
+    echo "the caller is $caller, a neighbour of $host on $card"
+}
+
+down() {
+    iptables -D $forward -d "$caller/32" -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT 2>/dev/null || true
+    iptables -D $forward -s "$caller/32" -j ACCEPT 2>/dev/null || true
+    iptables -t nat -D POSTROUTING -s "$caller/32" -o "$card" -j MASQUERADE 2>/dev/null || true
+    tc filter del dev "$card" egress pref 4711 2>/dev/null || true
+    if [ -e $mine/qdisc ]; then tc qdisc del dev "$card" clsact 2>/dev/null || true; fi
+    ip neigh del "$caller" dev "$card" 2>/dev/null || true
+    ip route del "$caller/32" dev $near 2>/dev/null || true
+    ip link del $near 2>/dev/null || true
+    ip netns del $ns 2>/dev/null || true
+    rm -rf /etc/netns/$ns $mine
+    echo "the caller is gone"
+}
+
+case "${1:-}" in
+up) up ;;
+down) down ;;
+run)
+    shift
+    [ -e /run/netns/$ns ] || { echo "no caller: tests/caller up first" >&2; exit 1; }
+    exec ip netns exec $ns sudo -u "${SUDO_USER:-$USER}" -H env CALLER="$caller" CALLED="$host" "$@"
+    ;;
+*) sed -n '2,/^set /p' "$0" | grep '^#' | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
+esac

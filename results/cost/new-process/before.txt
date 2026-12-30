@@ -1,0 +1,10 @@
+^@│ Waiting for the disk dsk_fbb28306c117fd453d20…
+│ Creating machine mch_d592774195c33c6fea09
+start 1: 445 us a process,   9 writes emulated for each; vdso at 7fee3cbe3000, stack at 7fff259e1000
+start 2: 445 us a process,   8 writes emulated for each; vdso at 7fd68ceb3000, stack at 7ffc0ebb2000
+start 3: 823 us a process, 510 writes emulated for each; vdso at 7f4932976000, stack at 7ffc4a514000
+start 4: 784 us a process, 515 writes emulated for each; vdso at 7f3b827be000, stack at 7ffd072ec000
+start 5: 798 us a process, 518 writes emulated for each; vdso at 7efc75676000, stack at 7ffdbd911000
+start 6: 438 us a process,   8 writes emulated for each; vdso at 7fac8b6f4000, stack at 7ffd59e2d000
+start 7: 790 us a process, 516 writes emulated for each; vdso at 7f5186ac4000, stack at 7fff2dddf000
+start 8: 448 us a process,   8 writes emulated for each; vdso at 7faeb0db7000, stack at 7ffeaf89a000

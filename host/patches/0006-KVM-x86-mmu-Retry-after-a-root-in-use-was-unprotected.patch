@@ -1,0 +1,50 @@
+Subject: [PATCH 6/6] KVM: x86/mmu: Retry after a root in use was unprotected
+
+When a guest writes to a page that KVM shadows as a page table, with an
+instruction that page tables are not written with, KVM takes the page for one
+that is a page table no longer: it zaps the shadow pages of the gfn and lets the
+CPU run the instruction again. __kvm_mmu_unprotect_gfn_and_retry() tells whether
+it zapped anything from the list of pages to free. A root that a vCPU still
+holds, as one of its previous roots, is zapped as well, and the gfn is no longer
+write-protected for it, but it is not put on that list: it is freed when the
+vCPU lets go of it. When that root is the only shadow page of the gfn, the
+function says that nothing was unprotected, and the instruction is emulated.
+
+Until Linux 6.11 kvm_mmu_unprotect_page() said that a page was unprotected for
+each shadow page it zapped. The check of the list came with 6.12.
+
+For a PVM guest the instruction is the "rep stos" that clears the top-level page
+table of a new process, in the page that the process before it had: 512 writes
+through the emulator, each with a walk of the guest's page tables. On an
+m6a.xlarge a fork, exit and wait took 780 us in place of 445 us whenever that
+root was the only shadow page left, which was so for about every second start of
+the same program.
+
+Say that the gfn was unprotected for each shadow page that was zapped.
+
+---
+diff --git a/arch/x86/kvm/mmu/mmu.c b/arch/x86/kvm/mmu/mmu.c
+--- a/arch/x86/kvm/mmu/mmu.c
++++ b/arch/x86/kvm/mmu/mmu.c
+@@ -3115,14 +3115,14 @@ bool __kvm_mmu_unprotect_gfn_and_retry(struct kvm_vcpu *vcpu, gpa_t cr2_or_gpa,
+ 	}
+ 
+ 	write_lock(&kvm->mmu_lock);
+-	for_each_gfn_valid_sp_with_gptes(kvm, sp, gpa_to_gfn(gpa))
++	for_each_gfn_valid_sp_with_gptes(kvm, sp, gpa_to_gfn(gpa)) {
+ 		kvm_mmu_prepare_zap_page(kvm, sp, &invalid_list);
+-
+-	/*
+-	 * Snapshot the result before zapping, as zapping will remove all list
+-	 * entries, i.e. checking the list later would yield a false negative.
+-	 */
+-	r = !list_empty(&invalid_list);
++		/*
++		 * A root that is still in use is not put on the list, but the
++		 * gfn is no longer write-protected for it either.
++		 */
++		r = true;
++	}
+ 	kvm_mmu_commit_zap_page(kvm, &invalid_list);
+ 	write_unlock(&kvm->mmu_lock);
+ 
