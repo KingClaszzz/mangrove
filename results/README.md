@@ -1,8 +1,9 @@
 # What is in here
 
 Every log is from one AWS `m6a.xlarge` ([`server.txt`](server.txt)). The folders are from 30 December 2026, with
-virtax 0.1.27, but for two from 31 December: [`up-31-dec`](up-31-dec), with 0.1.27 again, and
-[`virtax-0.1.28`](virtax-0.1.28), with the release that came out in between.
+virtax 0.1.27, but for three from 31 December: [`up-31-dec`](up-31-dec), with 0.1.27 again,
+[`virtax-0.1.28`](virtax-0.1.28), with the release that came out in between, and
+[`virtax-0.1.29`](virtax-0.1.29), with the one that came out that day.
 The clock times in the logs are UTC.
 
 "Final" below means the kernel packages with all six host patches, built in a clean Ubuntu 24.04 container by
@@ -18,6 +19,7 @@ the steps of the release workflow. "Five patches" means a build from before host
 | [`again`](again) | four machines hibernated (the last lines of `tests/saved put`), `sudo mangrove down`, a restart, `down` again, then `sudo ./mangrove up` with apt's lists of packages removed and both of apt's locks held for a while (`apt.txt` is what apt said), and `tests/saved wake` | release |
 | [`bare`](bare) | `tests/bare`: DKMS builds virtax's host module in a stock `ubuntu:24.04` container with no compiler in it (`build.txt`). `without-libelf.txt` is the same before `up` asked apt for `libelf1t64`: DKMS's `make.log`, and what the tools of the headers package need | release |
 | [`virtax-0.1.28`](virtax-0.1.28) | virtax 0.1.28 on the same kernel and guest files, on 31 December. `proof-1.txt` to `proof-4.txt`: `VIRTAX=0.1.28 tests/proof --replace`, four times. `up.txt` and `after.journal.txt`: `sudo VIRTAX=0.1.28 ./mangrove up` on the server with nothing on it (`server-before.txt`), 123 s (`seconds.txt`). `kept.txt`: the same command on a server that has a cluster of 0.1.27, which it leaves as it is. Then four machines hibernated on 0.1.28 and `mangrove down` (`put-and-down.txt`), a restart, `down` again (`down-again.txt`), a plain `sudo ./mangrove up` (`up-again.journal.txt`) and `tests/saved wake` (`wake.txt`). `rounds.txt`: on a new cluster of 0.1.28, `tests/saved put`, `wake`, `rounds 10` and `clear`, with the free segments of virtax's pool in between. `worker.journal.txt`: what the worker and the ingress node of 0.1.28 say about the packet program that Linux 7.4 refuses | release |
+| [`virtax-0.1.29`](virtax-0.1.29) | virtax 0.1.29 on the same kernel and guest files, on 31 December, the day it came out. `up.txt`: `sudo VIRTAX=0.1.29 ./mangrove up` on the server as it ran Mangrove's kernel, after the cluster of 0.1.27 was taken off: 75 s, with no restart in it. `worker.journal.txt`: what the worker and the ingress node of 0.1.29 say about the packet program that Linux 7.4 refuses. `rounds.txt`: `tests/saved put`, `wake`, `rounds 10` and `clear` on that cluster, with the free segments of virtax's pool in between. `proof-1.txt` and `proof-2.txt`: `VIRTAX=0.1.29 tests/proof --replace`, twice | release |
 | [`proof-0.1.27`](proof-0.1.27) | `tests/proof --replace`, which is virtax's `installer/try/hosts-proof single` | final |
 | [`restart`](restart) | `tests/saved put`, a restart of the server, `tests/saved wake` | final |
 | [`soak`](soak) | `tests/saved rounds 80`, then `tests/saved restarts 20` | final |
@@ -31,7 +33,7 @@ the steps of the release workflow. "Five patches" means a build from before host
 
 ## The runs of the proof
 
-The three figures that the README sets beside virtax's own are the middle values of these seven runs.
+The three figures that the README sets beside virtax's own are the middle values of these nine runs.
 
 | Log | virtax | Kernel | A new machine | Hibernate | Wake |
 |---|---|---|---|---|---|
@@ -42,11 +44,13 @@ The three figures that the README sets beside virtax's own are the middle values
 | [`virtax-0.1.28/proof-2.txt`](virtax-0.1.28/proof-2.txt) | 0.1.28 | release | 1252 ms | 304 ms | 101 ms |
 | [`virtax-0.1.28/proof-3.txt`](virtax-0.1.28/proof-3.txt) | 0.1.28 | release | 1257 ms | 289 ms | 105 ms |
 | [`virtax-0.1.28/proof-4.txt`](virtax-0.1.28/proof-4.txt) | 0.1.28 | release | 1253 ms | 298 ms | 102 ms |
-| the middle | | | 1257 ms | 293 ms | 101 ms |
+| [`virtax-0.1.29/proof-1.txt`](virtax-0.1.29/proof-1.txt) | 0.1.29 | release | 1226 ms | 343 ms | 88 ms |
+| [`virtax-0.1.29/proof-2.txt`](virtax-0.1.29/proof-2.txt) | 0.1.29 | release | 1246 ms | 322 ms | 95 ms |
+| the middle | | | 1253 ms | 294 ms | 99 ms |
 
 In each log they are the lines `figure: cold_boot_ms`, `figure: hibernate_ms_a_running_machine` and
-`figure: wake_ms_a_running_machine`. `proof-1.txt` was the first thing the server did after it had been stopped
-for about ten hours, and its new machine took 4249 ms. No other run had that.
+`figure: wake_ms_a_running_machine`. `virtax-0.1.28/proof-1.txt` was the first thing the server did after it had
+been stopped for about ten hours, and its new machine took 4249 ms. No other run had that.
 
 ## Replaying a recording
 

@@ -111,7 +111,8 @@ const gen = {};
   gen['n-proof'] = String(log.filter((l) => / ok: /.test(l)).length);
   // virtax's own three figures are medians, so ours are too: the middle of every run of the proof that results/ holds.
   const runs = ['results/proof-0.1.27/log.txt', 'results/release/proof.txt', 'results/up-31-dec/proof.txt',
-    ...[1, 2, 3, 4].map((n) => `results/virtax-0.1.28/proof-${n}.txt`)];
+    ...[1, 2, 3, 4].map((n) => `results/virtax-0.1.28/proof-${n}.txt`),
+    ...[1, 2].map((n) => `results/virtax-0.1.29/proof-${n}.txt`)];
   const word = { 3: 'three', 5: 'five', 7: 'seven', 9: 'nine' }[runs.length];
   if (!word) throw new Error('the middle of ' + runs.length + ' runs has no single run in it');
   gen['n-runs'] = word;
@@ -231,8 +232,9 @@ gen['n-back'] = /(\d+) s after the command/.exec(one(lines('results/fallback/kvm
 const page = join(here, 'index.html');
 let html = readFileSync(page, 'utf8');
 for (const [name, body] of Object.entries(gen)) {
-  const re = new RegExp(`(<!--gen:${name}-->)[\\s\\S]*?(<!--/gen:${name}-->)`);
-  if (!re.test(html)) throw new Error(`index.html has no place for ${name}`);
+  // One figure may stand in more than one place.
+  const re = new RegExp(`(<!--gen:${name}-->)[\\s\\S]*?(<!--/gen:${name}-->)`, 'g');
+  if (!html.match(re)) throw new Error(`index.html has no place for ${name}`);
   html = html.replace(re, (_, a, b) => a + body + b);
 }
 const left = html.match(/<!--gen:[\w-]+--><!--\/gen:[\w-]+-->/g);

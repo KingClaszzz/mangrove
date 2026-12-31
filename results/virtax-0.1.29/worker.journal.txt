@@ -1,0 +1,9 @@
+$ uname -r
+7.4.0-mangrove
+$ sudo journalctl --since "2026-12-31 08:32:50" --until "2026-12-31 08:34:10" -o short-iso | grep "VIRTAX=0\.1\.29\|--version 0\.1\.29\|refused a program"
+2026-12-31T08:32:53+00:00 quince sudo[6029]:   doppel : TTY=pts/0 ; PWD=/home/doppel/judge/mangrove ; USER=root ; ENV=VIRTAX=0.1.29 ; COMMAND=./mangrove up
+2026-12-31T08:33:00+00:00 quince sudo[6689]:     root : PWD=/root ; USER=root ; COMMAND=/usr/bin/bash -s -- --role control --base-url https://storage.googleapis.com/virtax-releases --version 0.1.29 --restart virtax-control.service --restart virtax-console.service
+2026-12-31T08:33:08+00:00 quince sudo[7384]:     root : PWD=/root ; USER=root ; COMMAND=/usr/bin/bash -s -- --role worker --base-url https://storage.googleapis.com/virtax-releases --version 0.1.29 --restart virtax-storage.service --restart virtax-worker.service
+2026-12-31T08:33:48+00:00 quince virtax-worker[11878]: 2026-12-31T08:33:48.254404Z ERROR virtax_network::network: the kernel refused a program for nets of connected networks: this worker carries the cluster's own nets and no net of a connected network error=program at_the_connected_machine
+2026-12-31T08:33:59+00:00 quince sudo[12114]:     root : PWD=/root ; USER=root ; COMMAND=/usr/bin/bash -s -- --role ingress --base-url https://storage.googleapis.com/virtax-releases --version 0.1.29 --restart virtax-ingress.service
+2026-12-31T08:34:07+00:00 quince virtax-ingress[12488]: 2026-12-31T08:34:07.405160Z ERROR virtax_network::network: the kernel refused a program for nets of connected networks: this worker carries the cluster's own nets and no net of a connected network error=program at_the_connected_machine

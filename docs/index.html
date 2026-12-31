@@ -112,10 +112,10 @@
       <div class="tile tile--split tile--c">
         <div class="tile__text">
           <p class="fig"><b class="num"><!--gen:n-proof-->38<!--/gen:n-proof--></b> checks</p>
-          <p>of virtax’s own release proof pass, with 0.1.27 and with 0.1.28</p>
+          <p>of virtax’s own release proof pass, with 0.1.27, 0.1.28 and 0.1.29</p>
           <p class="tile__actions">
             <a class="link" href="https://github.com/KingClaszzz/mangrove/blob/main/results/proof-0.1.27/log.txt">Read the proof’s log</a>
-            <a class="link" href="https://github.com/KingClaszzz/mangrove/tree/main/results/virtax-0.1.28">Read the logs of 0.1.28</a>
+            <a class="link" href="https://github.com/KingClaszzz/mangrove/tree/main/results#the-runs-of-the-proof">Read all <!--gen:n-runs-->nine<!--/gen:n-runs--> logs</a>
           </p>
         </div>
         <figure class="pane pane--flush" data-slot="proof" data-kind="product" data-alt="Lines from the log of virtax's release proof on this server, ending with PASS">
@@ -245,9 +245,9 @@
         <tr><td></td><th scope="col">virtax’s own figures</th><th scope="col">On Mangrove</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="row">A new machine from an OCI image</th><td class="num" data-label="virtax’s own figures"><b>0.685</b> s</td><td class="num" data-label="On Mangrove"><b><!--gen:n-boot-->1.26<!--/gen:n-boot--></b> s</td></tr>
+        <tr><th scope="row">A new machine from an OCI image</th><td class="num" data-label="virtax’s own figures"><b>0.685</b> s</td><td class="num" data-label="On Mangrove"><b><!--gen:n-boot-->1.25<!--/gen:n-boot--></b> s</td></tr>
         <tr><th scope="row">Hibernate</th><td class="num" data-label="virtax’s own figures"><b>0.155</b> s</td><td class="num" data-label="On Mangrove"><b><!--gen:n-hib-->0.29<!--/gen:n-hib--></b> s</td></tr>
-        <tr class="is-argued"><th scope="row">Wake</th><td class="num" data-label="virtax’s own figures"><b>0.093</b> s</td><td class="num" data-label="On Mangrove"><b><!--gen:n-wake-->0.101<!--/gen:n-wake--></b> s</td></tr>
+        <tr class="is-argued"><th scope="row">Wake</th><td class="num" data-label="virtax’s own figures"><b>0.093</b> s</td><td class="num" data-label="On Mangrove"><b><!--gen:n-wake-->0.099<!--/gen:n-wake--></b> s</td></tr>
       </tbody>
     </table>
     <table class="figures figures--tight">
@@ -257,7 +257,7 @@
       <tbody><!--gen:cost--><tr><th scope="row">Sums that never leave the program</th><td class="num" data-label="On the server"><b>506</b> ms</td><td class="num" data-label="In a machine"><b>509</b> ms</td><td class="num" data-label="Times"><b>1.0</b></td></tr><tr><th scope="row">A system call</th><td class="num" data-label="On the server"><b>326</b> ns</td><td class="num" data-label="In a machine"><b>321</b> ns</td><td class="num" data-label="Times"><b>1.0</b></td></tr><tr><th scope="row">A page fault</th><td class="num" data-label="On the server"><b>1.7</b> µs</td><td class="num" data-label="In a machine"><b>10.3</b> µs</td><td class="num" data-label="Times"><b>6.0</b></td></tr><tr><th scope="row">A new process</th><td class="num" data-label="On the server"><b>91</b> µs</td><td class="num" data-label="In a machine"><b>448</b> µs</td><td class="num" data-label="Times"><b>4.9</b></td></tr><tr><th scope="row">A turn between two processes</th><td class="num" data-label="On the server"><b>7.8</b> µs</td><td class="num" data-label="In a machine"><b>18.4</b> µs</td><td class="num" data-label="Times"><b>2.3</b></td></tr><!--/gen:cost--></tbody>
     </table>
     <div class="cost__foot">
-      <p class="note">Above: <a href="https://docs.virtax.dev/internals/performance">virtax’s Performance page</a> and the middle of <a href="https://github.com/KingClaszzz/mangrove/tree/main/results#the-runs-of-the-proof"><!--gen:n-runs-->seven<!--/gen:n-runs--> runs</a> of its release proof here. Below: the middle of three runs of <a href="https://github.com/KingClaszzz/mangrove/blob/main/tests/cost">tests/cost</a>.</p>
+      <p class="note">Above: <a href="https://docs.virtax.dev/internals/performance">virtax’s Performance page</a> and the middle of <a href="https://github.com/KingClaszzz/mangrove/tree/main/results#the-runs-of-the-proof"><!--gen:n-runs-->nine<!--/gen:n-runs--> runs</a> of its release proof here. Below: the middle of three runs of <a href="https://github.com/KingClaszzz/mangrove/blob/main/tests/cost">tests/cost</a>.</p>
       <p id="limits">Not proven here: other types of server, live moves, efi machines, connected networks, strangers’ workloads. <a class="link" href="https://github.com/KingClaszzz/mangrove#limits">Read every limit</a></p>
     </div>
   </div>
