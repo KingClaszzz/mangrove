@@ -1,0 +1,20 @@
+$ git checkout 5542dc5ca739ef90ff155e1666092f95ea7c4171   # The connected tap's program loads on Linux 7.4, whose verifier refused its packet memmove (#3203)
+$ cargo test -p virtax-network --test loads --no-run
+$ sudo $test --ignored --nocapture   # on 7.4.0-mangrove, 2026-12-31T11:55:11Z
+
+running 1 test
+at_the_connected_machine: the verifier went through Some(79745) instructions
+from_the_fabric: the verifier went through Some(1033) instructions
+from_other_hosts: the verifier went through Some(10621) instructions
+from_the_names: the verifier went through Some(324) instructions
+from_this_host: the verifier went through Some(869) instructions
+at_the_machine: the verifier went through Some(101860) instructions
+back_out: the verifier went through Some(1573) instructions
+at_the_edge: the verifier went through Some(317970) instructions
+to_the_ingress: the verifier went through Some(304) instructions
+from_the_ingress: the verifier went through Some(91) instructions
+test every_program_of_the_worker_the_ingress_and_a_single_node_loads ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s
+
+(exit 0)

@@ -200,6 +200,28 @@ With the patch every start is the fast one, and KVM emulates 9 writes for a new 
 [before](results/cost/new-process/before.txt), [the trace](results/cost/new-process/trace.txt),
 [after](results/cost/new-process/after.txt). [`tests/forks`](tests/forks) is the test.
 
+## Found in virtax, and reported
+
+Three faults of virtax itself turned up on the way. Each is on virtax's tracker with the run that shows it, and
+its maintainers answered all three on 31 December.
+
+- **Linux 7.4's verifier refuses one of the worker's packet programs**
+  ([issue 3171](https://github.com/boxd-sh/virtax/issues/3171)). Confirmed as a fault of the program, not of the
+  kernel, and mended the same day in [#3203](https://github.com/boxd-sh/virtax/pull/3203). virtax now loads every
+  packet program on Linux 7.4 before a change goes in. Its own test for this, run on Mangrove's kernel at the
+  commit before the mend and at the mend, [fails](results/loads/before-the-mend.txt) and then
+  [passes](results/loads/at-the-mend.txt).
+- **A single node whose server already listens on port 443 passes the installer's preflight, and the install
+  fails half way** ([issue 3189](https://github.com/boxd-sh/virtax/issues/3189)). Confirmed, and mended in
+  [#3195](https://github.com/boxd-sh/virtax/pull/3195): the preflight refuses such a server before it changes
+  anything. `mangrove check` looks for such a listener too.
+- **Each hibernation keeps 128 MiB of the storage pool**
+  ([issue 3053](https://github.com/boxd-sh/virtax/issues/3053), which someone else had opened for captures). Our
+  figures for hibernation alone are in a comment there. virtax answered that this is "a fault in the main use,
+  not an edge", and is writing the mend.
+
+No release has these mends yet, so the first and the third are still under [Limits](#limits).
+
 ## Tests
 
 - [`tests/proof`](tests/proof) runs virtax's own release proof on this one server. The proof is made to run from a
@@ -234,20 +256,22 @@ The tests need `jq` and `gcc` on the server; `tests/proof` needs `git` and `go` 
   and a pool of 64 GiB has room for about 380 of them. This is in virtax's storage, where PVM has no part, but
   a long soak runs into it: [`results/pool`](results/pool). 0.1.28 and 0.1.29 do the same
   ([0.1.28](results/virtax-0.1.28/rounds.txt), [0.1.29](results/virtax-0.1.29/rounds.txt)). virtax knows it as
-  [issue 3053](https://github.com/boxd-sh/virtax/issues/3053), where merging a disk's layers is planned; our
-  figures for hibernation are in a comment there.
+  [issue 3053](https://github.com/boxd-sh/virtax/issues/3053) and is writing a mend; our figures for hibernation
+  are in a comment there.
 - x86-64 only, and not on a CPU with the Meltdown fault. `mangrove check` refuses those.
 - The server runs Mangrove's kernel in place of its distribution's. The packages are built for Ubuntu 24.04.
 - One server of one type, an AMD `m6a.xlarge`, is what was tested. Nothing here was tried on an Intel CPU, on
   another cloud, or with two workers, so live moves are not proven.
 - `oci` machines only. An `efi` machine boots a kernel of its own, which would have to be a PVM guest too.
-- Linux 7.4 is newer than the kernels virtax is tested on, and its verifier refuses one of the worker's packet
+- Linux 7.4 was newer than the kernels virtax was tested on, and its verifier refuses one of the worker's packet
   programs, `at_the_connected_machine`. The worker says so at its start and carries no net of a connected (EVPN)
   network; the cluster's own networks work. virtax's own test for this,
   `worker/network/tests/loads.rs`, shows it: [`results/loads`](results/loads/loads.txt). The workers of 0.1.28
   and 0.1.29 say the same ([0.1.28](results/virtax-0.1.28/worker.journal.txt),
-  [0.1.29](results/virtax-0.1.29/worker.journal.txt)). It is reported to virtax as
-  [issue 3171](https://github.com/boxd-sh/virtax/issues/3171).
+  [0.1.29](results/virtax-0.1.29/worker.journal.txt)). It was reported to virtax as
+  [issue 3171](https://github.com/boxd-sh/virtax/issues/3171) and is mended there, for the release after 0.1.29
+  ([the test at the mend](results/loads/at-the-mend.txt)). No release has the mend yet, so no connected network
+  was run here.
 - virtax's installer builds its host module on the server with DKMS, and the test server had a compiler already,
   so a whole install on a server without one was not run. What was run is the part that needs one, in a stock
   `ubuntu:24.04` userland on Mangrove's kernel: apt brings `gcc` and `make` with `dkms`, and DKMS builds the module

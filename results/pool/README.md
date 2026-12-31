@@ -54,13 +54,15 @@ first figure of the table: 906 segments, from 1002 before the rounds. Removing t
 virtax 0.1.29 does the same as well: the same ten rounds on the day it came out went from 1002 free segments to
 906, and removing the machines gave all 1024 back ([`../virtax-0.1.29/rounds.txt`](../virtax-0.1.29/rounds.txt)).
 
-virtax knows this one. Its [issue 3053](https://github.com/boxd-sh/virtax/issues/3053) is about captures: a
-disk's frozen layers that hold data are never merged, and merging them is planned. The figures above, for
-hibernation, are in a comment there.
+virtax knows this one. Its [issue 3053](https://github.com/boxd-sh/virtax/issues/3053) was opened for captures:
+a disk's frozen layers that hold data are never merged. The figures above, for hibernation, are in a comment
+there. virtax answered on 31 December that hibernation alone is the same fault, and that a mend is being written.
 
 ## What we think it is
 
-This part is a reading of virtax's source at v0.1.27 and was not verified.
+This part is a reading of virtax's source at v0.1.27. virtax's answer in issue 3053 describes it the same way: a
+hibernation freezes the layer of a disk written since the last one, a frozen layer keeps its places in the pool
+however little it holds, and nothing merges a disk's frozen layers yet.
 
 Each hibernation freezes the live layer of a disk that was written since the last one and starts a new live
 layer on top. The worker's log line is `the disks of a machine held still are frozen, those not written since

@@ -3,7 +3,8 @@
 Every log is from one AWS `m6a.xlarge` ([`server.txt`](server.txt)). The folders are from 30 December 2026, with
 virtax 0.1.27, but for three from 31 December: [`up-31-dec`](up-31-dec), with 0.1.27 again,
 [`virtax-0.1.28`](virtax-0.1.28), with the release that came out in between, and
-[`virtax-0.1.29`](virtax-0.1.29), with the one that came out that day.
+[`virtax-0.1.29`](virtax-0.1.29), with the one that came out that day. Two logs in [`loads`](loads) are from
+31 December as well.
 The clock times in the logs are UTC.
 
 "Final" below means the kernel packages with all six host patches, built in a clean Ubuntu 24.04 container by
@@ -29,7 +30,7 @@ the steps of the release workflow. "Five patches" means a build from before host
 | [`down`](down) | `sudo mangrove down` on Mangrove's kernel, again after the restart, and once after a trial that failed | final |
 | [`pool`](pool) | the first soak, which ended when virtax's storage pool was full, with a write-up | five patches |
 | [`faults`](faults) | `tests/saved` on KVM modules built by hand: `all` with host patches 1 to 5, `noN` with patch N left out | five patches |
-| [`loads`](loads) | virtax's own `worker/network/tests/loads.rs` on Linux 7.4 | five patches |
+| [`loads`](loads) | virtax's own `worker/network/tests/loads.rs` on Linux 7.4. `loads.txt`: at virtax 0.1.27, on 30 December. `before-the-mend.txt` and `at-the-mend.txt`: on 31 December, at the commit before virtax's mend of its issue 3171 and at the mend | five patches, then release |
 
 ## The runs of the proof
 

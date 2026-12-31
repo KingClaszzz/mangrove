@@ -1,0 +1,41 @@
+$ git checkout 5542dc5ca739ef90ff155e1666092f95ea7c4171^   # A single node's host listening on 80 or 443 is refused, ranges or not (#3195)
+$ cargo test -p virtax-network --test loads --no-run
+$ sudo $test --ignored --nocapture   # on 7.4.0-mangrove, 2026-12-31T11:55:04Z
+
+running 1 test
+from_the_fabric: the verifier went through Some(1033) instructions
+from_this_host: the verifier went through Some(869) instructions
+from_the_names: the verifier went through Some(324) instructions
+at_the_machine: the verifier went through Some(101860) instructions
+from_other_hosts: the verifier went through Some(10621) instructions
+at_the_edge: the verifier went through Some(317970) instructions
+back_out: the verifier went through Some(1573) instructions
+from_the_ingress: the verifier went through Some(91) instructions
+to_the_ingress: the verifier went through Some(304) instructions
+
+thread 'every_program_of_the_worker_the_ingress_and_a_single_node_loads' (2448) panicked at worker/network/tests/loads.rs:158:5:
+the verifier of 7.4.0-mangrove refuses:
+at_the_connected_machine: Permission denied (os error 13)
+          1982 | (0f) r5 += r3
+    
+    Suggestion:
+      Add or adjust a bounds check that proves offset + access_size stays within the object.
+    
+    verification time 27032 usec
+    stack depth max 0
+    subprog 0 (at_the_connected_machine) main insns_self 893 insns_total 912 stack 320
+    subprog 1 (memset) static insns_self 0 insns_total 0 stack 0
+    subprog 2 (memmove) static insns_self 11 insns_total 11 stack 0
+    subprog 3 (allows) static insns_self 8 insns_total 8 stack 0
+    processed 912 insns (limit 1000000) max_states_per_insn 2 total_states 69 peak_states 69 mark_read 0
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+test every_program_of_the_worker_the_ingress_and_a_single_node_loads ... FAILED
+
+failures:
+
+failures:
+    every_program_of_the_worker_the_ingress_and_a_single_node_loads
+
+test result: FAILED. 0 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.61s
+
+(exit 101)
