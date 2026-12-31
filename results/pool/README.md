@@ -47,6 +47,10 @@ The room does not come back by itself. After that soak the four machines were le
 40 minutes, and the pool had the same 354 segments free at the end as at the start. Removing the machines and
 their disks gave all 1024 back.
 
+virtax 0.1.28 does the same. Ten rounds of the same four machines on it, on 31 December, left 56.6 GiB free, the
+first figure of the table: 906 segments, from 1002 before the rounds. Removing the machines gave all 1024 back
+([`../virtax-0.1.28/rounds.txt`](../virtax-0.1.28/rounds.txt)).
+
 ## What we think it is
 
 This part is a reading of virtax's source at v0.1.27 and was not verified.

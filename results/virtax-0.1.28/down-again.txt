@@ -1,0 +1,9 @@
+$ uname -r
+7.0.0-1015-aws
+$ sudo mangrove down
+Mangrove is off this server. virtax's files and the machines' disks are still here, and mangrove up brings them back.
+(exit 0)
+$ sudo grep version /var/lib/mangrove/virtax/cluster.toml; ls -d /var/lib/virtax/control /dev/kvm
+version = "0.1.28"
+ls: cannot access '/dev/kvm': No such file or directory
+/var/lib/virtax/control

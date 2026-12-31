@@ -1,0 +1,20 @@
+$ vx machine list
+ID                        NAME         KIND  PHASE       CPUS  MEMORY  WORKER
+mch_db3396b98d9a4a63a00f  saved-plain  oci   hibernated  1     1 GiB
+mch_021c300d5d95c08a343a  saved-spare  oci   hibernated  4     1 GiB
+mch_4d62fee84207a6865f69  saved-cs     oci   hibernated  1     1 GiB
+mch_02f3133b2bc052d5479f  saved-tls    oci   hibernated  1     1 GiB
+$ tests/saved wake
+17:36:03 the server was restarted since put, 496 s ago; kernel 7.4.0-mangrove then, 7.4.0-mangrove now
+17:36:03 ok: plain wakes, in 165 ms
+17:36:06 ok: plain: the note is kept and the counter goes on (18 -> 21)
+17:36:06 ok: spare wakes, in 144 ms
+17:36:09 ok: spare: the note is kept and the counter goes on (14 -> 17)
+17:36:09 ok: spare: the processors it got right before it was hibernated are started now (online 0-3)
+17:36:09 ok: cs wakes, in 142 ms
+17:36:12 ok: cs: the note is kept and the counter goes on (11 -> 14)
+17:36:15 ok: cs: its 32-bit program runs on (70 -> 82 dots)
+17:36:15 ok: tls wakes, in 161 ms
+17:36:18 ok: tls: the note is kept and the counter goes on (7 -> 10)
+17:36:20 ok: tls: its 32-bit program runs on (28 -> 37 dots)
+17:36:20 PASS

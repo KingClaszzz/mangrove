@@ -1,7 +1,39 @@
-// Mangrove's page. Three small parts: the replay of a recording, the tabs of the faults, and the jump list.
+// Mangrove's page. Four small parts: the stack, the replay of a recording, the tabs of the faults, and the jump list.
 // Everything on the page reads without this file; it only adds motion and the keyboard.
 (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)');
+
+  // The stack: a layer rises while the pointer is on it. A risen layer has left the place where the pointer
+  // found it, so a layer stays up while the pointer is on it or on the place it rose from; only then is the
+  // layer under the pointer asked again. A press on a layer opens what its name links to. A finger has no
+  // hover: its tap raises the layer, a second tap lets it down, and the name stays the link.
+  document.querySelectorAll('[data-tower]').forEach((tower) => {
+    const names = [...tower.querySelectorAll('.legend a')];
+    let at = null, late = 0, mouse = true;
+    const layerAt = (x, y) => document.elementFromPoint(x, y)?.closest('.box')?.dataset.l;
+    const set = (layer) => {
+      clearTimeout(late);
+      if (layer) tower.dataset.on = layer;
+      else late = setTimeout(() => { delete tower.dataset.on; }, 90);
+    };
+    const look = () => {
+      if (!at) return set(null);
+      const on = tower.dataset.on;
+      const rise = on ? parseFloat(getComputedStyle(tower).fontSize) * 1.5 * 0.866 : 0;
+      const here = layerAt(at.x, at.y);
+      set(on && (here === on || layerAt(at.x, at.y - rise) === on) ? on : here);
+    };
+    tower.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') { at = { x: e.clientX, y: e.clientY }; look(); } });
+    tower.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { at = null; look(); } });
+    tower.addEventListener('pointerdown', (e) => { mouse = e.pointerType === 'mouse'; });
+    tower.addEventListener('click', (e) => {
+      const layer = e.target.closest('.box')?.dataset.l;
+      if (!layer) return;
+      if (mouse) return names[layer - 1].click();
+      clearTimeout(late);
+      if (tower.dataset.on === layer) delete tower.dataset.on; else tower.dataset.on = layer;
+    });
+  });
 
   // The replay: each line of the pane carries the second at which it was printed (data-t). The lines
   // show at those seconds, eight times faster, and the head on the ruler stands at the same second.
@@ -11,14 +43,14 @@
     const total = Number(ruler.dataset.total);
     const speed = 8;
     const button = document.querySelector(`[data-run-toggle][aria-controls="${run.id || run.dataset.slot}"]`);
-    const state = { at: 0, last: 0, frame: 0, seen: false, hover: false, held: still.matches, done: still.matches };
+    const state = { at: 0, last: 0, frame: 0, seen: false, held: still.matches, done: still.matches };
 
     const show = () => {
       for (const line of lines) line.classList.toggle('is-in', Number(line.dataset.t) <= state.at);
       ruler.style.setProperty('--p', Math.min(1, state.at / total).toFixed(4));
     };
     const label = () => { if (button) button.textContent = state.done ? 'Play it again' : state.held ? 'Play' : 'Pause'; };
-    const running = () => state.seen && !state.hover && !state.held && !state.done;
+    const running = () => state.seen && !state.held && !state.done;
     const step = (now) => {
       state.frame = 0;
       if (!running()) return;
@@ -30,28 +62,39 @@
     };
     const sync = () => {
       label();
-      if (running() && !state.frame) { state.last = performance.now(); state.frame = requestAnimationFrame(step); }
+      if (running() && !state.frame) { begin(); state.last = performance.now(); state.frame = requestAnimationFrame(step); }
     };
 
-    if (!state.done) { run.classList.add('is-playing'); show(); }
+    // Until the pane comes near the window all of its lines show, so a page that is printed or captured whole has the log.
+    let begun = state.done;
+    const begin = () => { if (begun) return; begun = true; run.classList.add('is-playing'); show(); };
     if (button) button.addEventListener('click', () => {
       if (state.done) { state.done = false; state.held = false; state.at = 0; run.classList.add('is-playing'); show(); }
       else state.held = !state.held;
       sync();
     });
-    run.addEventListener('pointerenter', () => { state.hover = true; sync(); });
-    run.addEventListener('pointerleave', () => { state.hover = false; sync(); });
-    new IntersectionObserver(([entry]) => { state.seen = entry.isIntersecting; sync(); }, { threshold: 0.4 }).observe(run);
+    new IntersectionObserver(([entry]) => { if (entry.isIntersecting) begin(); }).observe(run);
+    // It starts when its top has come a quarter of the way up the window, however tall the pane is.
+    new IntersectionObserver(([entry]) => { state.seen = entry.isIntersecting; sync(); }, { rootMargin: '0px 0px -25% 0px' }).observe(run);
     label();
   });
 
-  // Copy keys: the text that is copied is the text that is shown.
-  document.querySelectorAll('[data-copy]').forEach((key) => {
+  // Copy keys: the text that is copied is the text that is shown. A key with data-copy-from copies the commands
+  // of that pane, which are its lines that begin with "$". The key keeps its width while its label is another.
+  document.querySelectorAll('[data-copy], [data-copy-from]').forEach((key) => {
     const was = key.textContent;
+    const text = () => {
+      if (!key.dataset.copyFrom) return key.dataset.copy;
+      const pane = document.querySelector(`[data-slot="${key.dataset.copyFrom}"]`);
+      return [...pane.querySelectorAll('.ln--cmd .tx')].map((line) => line.textContent.replace(/^\$ /, '')).join('\n');
+    };
+    let back = 0;
     key.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(key.dataset.copy); key.textContent = 'Copied'; }
-      catch { key.textContent = 'Select and copy it'; }
-      setTimeout(() => { key.textContent = was; }, 1600);
+      clearTimeout(back);
+      key.style.minWidth = key.getBoundingClientRect().width + 'px';
+      try { await navigator.clipboard.writeText(text()); key.textContent = 'Copied'; }
+      catch { key.textContent = 'Failed'; }
+      back = setTimeout(() => { key.textContent = was; key.style.minWidth = ''; }, 1600);
     });
   });
 
@@ -77,20 +120,6 @@
       });
     });
     pick(tabs[0], false);
-
-    const panels = tabs.map((t) => document.getElementById(t.getAttribute('aria-controls')));
-    const wide = matchMedia('(min-width: 60.01rem)');
-    const level = () => {
-      box.style.removeProperty('--panel-h');
-      if (!wide.matches) return;
-      let tall = 0;
-      for (const panel of panels) { const off = panel.hidden; panel.hidden = false; tall = Math.max(tall, panel.offsetHeight); panel.hidden = off; }
-      box.style.setProperty('--panel-h', tall + 'px');
-    };
-    let waiting = 0;
-    addEventListener('resize', () => { cancelAnimationFrame(waiting); waiting = requestAnimationFrame(level); });
-    document.fonts.ready.then(level);
-    level();
   });
 
   // The jump list. The pill in the bar is a link to the index at the foot of the page; here it opens a list instead.

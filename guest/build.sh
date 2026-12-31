@@ -18,7 +18,9 @@ linux_sum=ec20b4abccab56c0656ae93aa869d650b3436edb6a88cf557b66fb44911811a9
 pvm=6ab477cb008c22f82a833246c404b3d5be1cde36
 # The releases of virtax: version, commit, and the sum of the guest module that
 # the release ships, which ours takes the place of. The last one gives the
-# configuration of the kernel; it is the same in all of them.
+# configuration of the kernel; it is the same in all of them. A release that
+# ships the module of an earlier one, sum and all, needs no line: 0.1.28 is
+# served by the line of 0.1.27.
 releases='
 0.1.26 e16fa162809ef631bdc10aac1d9501f014ade150 d73554f9ee17dcb30fbf31a9358fa2e81edfd7121961be0ea9a393cb343551d1
 0.1.27 8b14ca6b60289398feee5ab58a68d2617f6577f2 acea6a9d6a55cca9603a49900ba9ccbb7fd825ef99e08baa3269918ae0e8f0c2

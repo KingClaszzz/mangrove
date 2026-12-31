@@ -1,0 +1,23 @@
+$ tests/saved put
+│ Creating machine mch_4d62fee84207a6865f69
+17:27:37 ok: machine cs is mch_4d62fee84207a6865f69
+17:27:39 ok: a 32-bit program runs in cs
+│ Waiting for the disk dsk_b20a562547222a38587b…
+│ Creating machine mch_02f3133b2bc052d5479f
+17:27:42 ok: machine tls is mch_02f3133b2bc052d5479f
+17:27:44 ok: a 32-bit program runs in tls
+17:27:45 ok: plain is hibernated, in 327 ms
+17:27:45 ok: spare is hibernated, in 735 ms
+17:27:46 ok: cs is hibernated, in 949 ms
+17:27:47 ok: tls is hibernated, in 951 ms
+17:27:47 PASS
+$ vx machine list
+ID                        NAME         KIND  PHASE       CPUS  MEMORY  WORKER
+mch_db3396b98d9a4a63a00f  saved-plain  oci   hibernated  1     1 GiB
+mch_021c300d5d95c08a343a  saved-spare  oci   hibernated  4     1 GiB
+mch_4d62fee84207a6865f69  saved-cs     oci   hibernated  1     1 GiB
+mch_02f3133b2bc052d5479f  saved-tls    oci   hibernated  1     1 GiB
+$ sudo mangrove down
+virtax is stopped. Its machines and their disks stay in /var/lib/virtax; a machine that still runs ends with the restart.
+The next restart brings kernel 7.0.0-1015-aws. Run mangrove down again after it, to remove what is left.
+(exit 0)

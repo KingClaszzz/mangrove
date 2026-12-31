@@ -109,7 +109,14 @@ const gen = {};
   rows.push(ln(one(log, /^PASS$/, 'the proof'), { kind: 'mark' }));
   gen.proof = rows.join('');
   gen['n-proof'] = String(log.filter((l) => / ok: /.test(l)).length);
-  const figure = (name) => Number(/ (\S+)$/.exec(one(lines('results/proof-0.1.27/figures'), new RegExp(`^figure: ${name} `), 'figures'))[1]);
+  // virtax's own three figures are medians, so ours are too: the middle of every run of the proof that results/ holds.
+  const runs = ['results/proof-0.1.27/log.txt', 'results/release/proof.txt', 'results/up-31-dec/proof.txt',
+    ...[1, 2, 3, 4].map((n) => `results/virtax-0.1.28/proof-${n}.txt`)];
+  const word = { 3: 'three', 5: 'five', 7: 'seven', 9: 'nine' }[runs.length];
+  if (!word) throw new Error('the middle of ' + runs.length + ' runs has no single run in it');
+  gen['n-runs'] = word;
+  const figure = (name) => runs.map((file) => Number(/ (\S+)$/.exec(one(lines(file), new RegExp(`^figure: ${name} `), file))[1]))
+    .sort((x, y) => x - y)[(runs.length - 1) / 2];
   gen['n-boot'] = (figure('cold_boot_ms') / 1000).toFixed(2);
   gen['n-hib'] = (figure('hibernate_ms_a_running_machine') / 1000).toFixed(2);
   gen['n-wake'] = (figure('wake_ms_a_running_machine') / 1000).toFixed(3);
@@ -203,13 +210,15 @@ gen['n-back'] = /(\d+) s after the command/.exec(one(lines('results/fallback/kvm
   gen['fault-6'] = added.map((l) => ln(l, { kind: 'bare' })).join('');
 }
 
-// The close: the three commands and what each printed here.
+// The close: getting Mangrove, then its three commands and what each printed here. The key beside the pane
+// copies the lines that begin with "$".
 {
   const up = lines('results/up/up.txt');
   const journal = lines('results/up/after.journal.txt').map((l) => /^\S+ \S+ [^:]+: (.*)$/.exec(l)[1]);
   const from = journal.findIndex((l) => /^This server runs Mangrove's kernel/.test(l));
   if (from < 0) throw new Error('the close: no status in the journal');
   gen.session = [
+    ln('$ git clone https://github.com/KingClaszzz/mangrove && cd mangrove', { kind: 'cmd bare' }),
     ln('$ ./mangrove check', { kind: 'cmd bare' }),
     ln(one(up, /^This server has no KVM/, 'the close'), { kind: 'bare' }),
     ln('$ sudo ./mangrove up', { kind: 'cmd bare' }),

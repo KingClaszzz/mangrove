@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mangrove puts virtax on servers without KVM</title>
-<meta name="description" content="Mangrove installs virtax 0.1.27 on AWS instances that are not metal. The runs on this page are from one m6a.xlarge: the install, virtax's own release proof, and machines that wake after a restart of the server.">
+<meta name="description" content="Mangrove installs virtax 0.1.27 on x86-64 AWS instances that are not metal. The runs on this page are from one m6a.xlarge: the install, virtax's own release proof, and machines that wake after a restart of the server.">
 <meta property="og:title" content="Mangrove puts virtax on servers without KVM">
 <meta property="og:description" content="virtax 0.1.27 on an AWS m6a.xlarge, which has no /dev/kvm. The install, virtax's own release proof and a restart of the server, from their logs.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://kingclaszzz.github.io/mangrove/">
-<meta property="og:image" content="https://kingclaszzz.github.io/mangrove/share.png">
+<meta property="og:url" content="https://www.aryanur.me/mangrove/">
+<meta property="og:image" content="https://www.aryanur.me/mangrove/share.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f8fbfe">
+<meta name="theme-color" content="#090f16">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Sofia+Sans:wght@400;500;600&family=Sofia+Sans+Condensed:wght@700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="page.css">
 <script>document.documentElement.classList.add('js');</script>
 </head>
@@ -26,7 +26,7 @@
 
 <header class="nav">
   <div class="container nav__in">
-    <a class="wordmark" href="#top" aria-label="Mangrove, to the top of this page">Mangrove</a>
+    <a class="wordmark" href="#top" aria-label="Mangrove, to the top of this page"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="m1" d="M16 15 29 21.5 16 28 3 21.5z"/><path class="m2" d="M16 9.5 29 16 16 22.5 3 16z"/><path class="m3" d="M16 4 29 10.5 16 17 3 10.5z"/></svg>Mangrove</a>
     <a class="jump" href="#index" data-jump aria-haspopup="dialog"><span>Jump to a section</span><kbd>/</kbd></a>
     <a class="nav__link" href="https://github.com/KingClaszzz/mangrove">Repository</a>
   </div>
@@ -36,26 +36,62 @@
 
 <section class="hero" id="top">
   <div class="container hero__in">
-    <h1>virtax on a server without KVM</h1>
-    <div class="hero__side">
-      <p class="lead">One command installs virtax 0.1.27 on AWS instances that are not metal.</p>
+    <div class="hero__text">
+      <h1>virtax on a server without KVM</h1>
+      <p class="lead">One command installs virtax 0.1.27 on <span class="nb">x86-64</span> AWS instances that are not metal.</p>
       <div class="hero__actions">
         <a class="key key--primary" href="https://github.com/KingClaszzz/mangrove">Open the repository</a>
         <span class="cmd"><code>sudo ./mangrove up</code><button class="cmd__copy" type="button" data-copy="sudo ./mangrove up">Copy</button></span>
       </div>
     </div>
+    <figure class="tower" id="stack" data-tower aria-labelledby="stack-cap">
+      <div class="tower__stage" aria-hidden="true">
+        <div class="tower__scene">
+          <div class="tower__floor"></div>
+          <i class="guide" style="--x:-0.1;--y:30.1;--from:0;--to:5.6"></i>
+          <i class="guide" style="--x:-0.1;--y:30.1;--from:7.8;--to:13.4"></i>
+          <i class="guide" style="--x:30.1;--y:-0.1;--from:0;--to:5.6"></i>
+          <i class="guide" style="--x:30.1;--y:-0.1;--from:7.8;--to:13.4"></i>
+          <i class="guide" style="--x:30.1;--y:30.1;--from:0;--to:5.6"></i>
+          <i class="guide" style="--x:30.1;--y:30.1;--from:7.8;--to:13.4"></i>
+          <div class="box box--base" data-l="5" style="--x:-2;--y:-2;--w:34;--d:34;--h:2.8;--z0:0;--z1:0;--drop:2.8;--n:0"><i class="f"><b>m6a.xlarge</b></i><i class="r"></i></div>
+          <div class="box box--ours" data-l="4" style="--x:0;--y:0;--w:30;--d:30;--h:2.2;--z0:2.2;--z1:7.8;--drop:7.8;--n:1"><i class="f"><b>Linux 7.4, PVM</b></i><i class="r"></i></div>
+          <div class="box box--theirs" data-l="3" style="--x:0;--y:0;--w:30;--d:30;--h:2.2;--z0:4.4;--z1:15.6;--drop:7.8;--n:2"><i class="f"><b>virtax 0.1.27</b></i><i class="r"></i></div>
+          <div class="box box--ours box--plate" data-l="2" style="--x:2;--y:2;--w:12;--d:12;--h:1.2;--z0:5.6;--z1:21.6;--drop:6;--clip:2;--n:3"><i class="f"></i><i class="r"></i></div>
+          <div class="box box--ours box--plate" data-l="2" style="--x:16;--y:2;--w:12;--d:12;--h:1.2;--z0:5.6;--z1:21.6;--drop:6;--clip:2;--n:3"><i class="f"></i><i class="r"></i></div>
+          <div class="box box--ours box--plate" data-l="2" style="--x:2;--y:16;--w:12;--d:12;--h:1.2;--z0:5.6;--z1:21.6;--drop:6;--clip:2;--n:3"><i class="f"></i><i class="r"></i></div>
+          <div class="box box--ours box--plate" data-l="2" style="--x:16;--y:16;--w:12;--d:12;--h:1.2;--z0:5.6;--z1:21.6;--drop:6;--clip:2;--n:3"><i class="f"></i><i class="r"></i></div>
+          <div class="box box--cube" data-l="1" style="--x:3.2;--y:3.2;--w:9.6;--d:9.6;--h:6.4;--z0:12;--z1:30.6;--drop:9;--clip:1.2;--n:4"><i class="f"><b>plain</b></i><i class="r"></i></div>
+          <div class="box box--cube" data-l="1" style="--x:17.2;--y:3.2;--w:9.6;--d:9.6;--h:6.4;--z0:12;--z1:30.6;--drop:9;--clip:1.2;--n:4"><i class="f"><b>spare</b></i><i class="r"></i></div>
+          <div class="box box--cube" data-l="1" style="--x:3.2;--y:17.2;--w:9.6;--d:9.6;--h:6.4;--z0:12;--z1:30.6;--drop:9;--clip:1.2;--n:4"><i class="f"><b>cs</b></i><i class="r"></i></div>
+          <div class="box box--cube" data-l="1" style="--x:17.2;--y:17.2;--w:9.6;--d:9.6;--h:6.4;--z0:12;--z1:30.6;--drop:9;--clip:1.2;--n:4"><i class="f"><b>tls</b></i><i class="r"></i></div>
+        </div>
+      </div>
+      <ol class="legend" aria-label="The layers of one server, from a machine down to the instance">
+        <li style="--y:-24.4;--lead:11.86;--n:0"><a href="https://github.com/KingClaszzz/mangrove/blob/main/tests/saved"><b>A machine</b><span>any OCI image</span></a></li>
+        <li class="is-ours" style="--y:-17.59;--lead:10.17;--n:1"><a href="https://github.com/KingClaszzz/mangrove/tree/main/guest/patches"><b>Its kernel, 6.18.66</b><span>2 patches of ours</span></a></li>
+        <li class="is-theirs" style="--y:-11.96;--lead:7.34;--n:2"><a href="https://github.com/boxd-sh/virtax"><b>virtax 0.1.27</b><span>as boxd publishes it</span></a></li>
+        <li class="is-ours" style="--y:-5.2;--lead:7.34;--n:3"><a href="https://github.com/KingClaszzz/mangrove/tree/main/host/patches"><b>The server’s kernel, 7.4</b><span>6 patches of ours</span></a></li>
+        <li style="--y:1.81;--lead:4.51;--n:4"><a href="https://github.com/KingClaszzz/mangrove/blob/main/results/server.txt"><b>An AWS m6a.xlarge</b><span>no <code>/dev/kvm</code></span></a></li>
+      </ol>
+      <p class="tower__note"><span>PVM is KVM without the hardware: a machine’s kernel runs in ring 3.</span></p>
+      <figcaption class="tower__cap" id="stack-cap"><span>Two kernels change, virtax does not</span></figcaption>
+    </figure>
   </div>
 </section>
 
 <section class="bento" id="install" aria-labelledby="h-install">
   <div class="container">
-    <h2 class="visually-hidden" id="h-install">The install</h2>
+    <div class="head head--split">
+      <h2 id="h-install">The install, replayed</h2>
+      <p class="lead">Each line is from the log, at the second it was printed.</p>
+    </div>
     <div class="bento__grid">
 
       <figure class="tile tile--lead pane run" data-run data-slot="install" data-kind="product" data-alt="The terminal output of mangrove up on an AWS m6a.xlarge, line by line at the seconds it was printed">
         <figcaption class="pane__name"><a href="https://github.com/KingClaszzz/mangrove/tree/main/results/up">results/up</a><span>replayed 8 times faster than it ran</span></figcaption>
-        <pre class="pane__body"><!--gen:up--><span class="ln ln--cmd" data-t="0.00"><span class="at">0 s</span><span class="tx">$ cd ~/mangrove &amp;&amp; sudo MANGROVE_FROM=../ci/repo/out ./mangrove up</span></span><span class="ln" data-t="0.10"><span class="at">0 s</span><span class="tx">This server has no KVM. virtax can run on it with Mangrove.</span></span><span class="ln" data-t="0.14"><span class="at">0 s</span><span class="tx">Getting linux-image-7.4.0-mangrove_0.1.0_amd64.deb</span></span><span class="ln" data-t="0.25"><span class="at">0 s</span><span class="tx">Getting mangrove-guest.tar.gz</span></span><span class="ln" data-t="11.68"><span class="at">12 s</span><span class="tx">The server restarts now, once, and goes on by itself. Come back in some minutes: mangrove status</span></span><span class="ln ln--note" data-t="12.28"><span class="at">12 s</span><span class="tx">the server restarts; what follows is the journal of mangrove-up.service</span></span><span class="ln ln--mark" data-t="27.00"><span class="at">27 s</span><span class="tx">The kernel is good, and is kept.</span></span><span class="ln" data-t="27.00"><span class="at">27 s</span><span class="tx">Installing virtax-install 0.1.27 (linux-x86_64)...</span></span><span class="ln" data-t="40.00"><span class="at">40 s</span><span class="tx">virtax-node[control]: virtax-control.service started</span></span><span class="ln" data-t="42.00"><span class="at">42 s</span><span class="tx">virtax-install: adding worker node 'worker-0' on root@127.0.0.1...</span></span><span class="ln" data-t="99.00"><span class="at">99 s</span><span class="tx">virtax-node[worker]: installing virtax-host-dkms_0.1.27_all.deb: DKMS builds the host module for kernel 7.4.0-mangrove</span></span><span class="ln" data-t="102.00"><span class="at">102 s</span><span class="tx">joined worker 'worker-0' to cluster</span></span><span class="ln" data-t="112.00"><span class="at">112 s</span><span class="tx">worker 'worker-0' is healthy and ready</span></span><span class="ln ln--mark" data-t="122.00"><span class="at">122 s</span><span class="tx">Virtax 0.1.27 is up!</span></span><!--/gen:up--></pre>
-        <!--gen:up-ruler--><div class="ruler" aria-hidden="true" data-total="122.00"><div class="ruler__bar"><span class="span span--narrow" style="--from: 0.0000; --to: 0.0957">kernel</span><span class="span span--narrow" style="--from: 0.0957; --to: 0.2213">restart</span><span class="span span--narrow" style="--from: 0.2213; --to: 0.3443">control</span><span class="span" style="--from: 0.3443; --to: 0.9180">worker</span><span class="span span--narrow" style="--from: 0.9180; --to: 1.0000">ingress</span><span class="ruler__done"></span><span class="ruler__head"></span></div><div class="ruler__ticks"><span class="tick tick--first" style="--at: 0.0000">0 s</span><span class="tick tick--tight" style="--at: 0.0957">12 s</span><span class="tick tick--tight" style="--at: 0.2213">27 s</span><span class="tick" style="--at: 0.3443">42 s</span><span class="tick tick--tight" style="--at: 0.9180">112 s</span><span class="tick tick--last" style="--at: 1">122 s</span></div></div><!--/gen:up-ruler-->
+        <pre class="pane__body"><!--gen:up--><span class="ln ln--cmd" data-t="0.00"><span class="at">0 s</span><span class="tx">$ cd ~/judge/mangrove &amp;&amp; sudo ./mangrove up</span></span><span class="ln" data-t="0.10"><span class="at">0 s</span><span class="tx">This server has no KVM. virtax can run on it with Mangrove.</span></span><span class="ln" data-t="0.57"><span class="at">1 s</span><span class="tx">Getting linux-image-7.4.0-mangrove_0.1.0_amd64.deb</span></span><span class="ln" data-t="0.91"><span class="at">1 s</span><span class="tx">Getting mangrove-guest.tar.gz</span></span><span class="ln" data-t="12.62"><span class="at">13 s</span><span class="tx">The server restarts now, once, and goes on by itself. Come back in some minutes: mangrove status</span></span><span class="ln ln--note" data-t="13.22"><span class="at">13 s</span><span class="tx">the server restarts; what follows is the journal of mangrove-up.service</span></span><span class="ln ln--mark" data-t="28.00"><span class="at">28 s</span><span class="tx">The kernel is good, and is kept.</span></span><span class="ln" data-t="28.00"><span class="at">28 s</span><span class="tx">Installing virtax-install 0.1.27 (linux-x86_64)...</span></span><span class="ln" data-t="40.00"><span class="at">40 s</span><span class="tx">virtax-node[control]: virtax-control.service started</span></span><span class="ln" data-t="42.00"><span class="at">42 s</span><span class="tx">virtax-install: adding worker node 'worker-0' on root@127.0.0.1...</span></span><span class="ln" data-t="99.00"><span class="at">99 s</span><span class="tx">virtax-node[worker]: installing virtax-host-dkms_0.1.27_all.deb: DKMS builds the host module for kernel 7.4.0-mangrove</span></span><span class="ln" data-t="102.00"><span class="at">102 s</span><span class="tx">joined worker 'worker-0' to cluster</span></span><span class="ln" data-t="112.00"><span class="at">112 s</span><span class="tx">worker 'worker-0' is healthy and ready</span></span><span class="ln ln--mark" data-t="122.00"><span class="at">122 s</span><span class="tx">Virtax 0.1.27 is up!</span></span><!--/gen:up--></pre>
+        <!--gen:up-ruler--><div class="ruler" aria-hidden="true" data-total="122.00"><div class="ruler__bar"><span class="span span--narrow" style="--from: 0.0000; --to: 0.1035">kernel</span><span class="span span--narrow" style="--from: 0.1035; --to: 0.2295">restart</span><span class="span span--narrow" style="--from: 0.2295; --to: 0.3443">control</span><span class="span" style="--from: 0.3443; --to: 0.9180">worker</span><span class="span span--narrow" style="--from: 0.9180; --to: 1.0000">ingress</span><span class="ruler__done"></span><span class="ruler__head"></span></div><div class="ruler__ticks"><span class="tick tick--first" style="--at: 0.0000">0 s</span><span class="tick tick--tight" style="--at: 0.1035">13 s</span><span class="tick tick--tight" style="--at: 0.2295">28 s</span><span class="tick" style="--at: 0.3443">42 s</span><span class="tick tick--tight" style="--at: 0.9180">112 s</span><span class="tick tick--last" style="--at: 1">122 s</span></div></div><!--/gen:up-ruler-->
       </figure>
 
       <div class="tile tile--well tile--a">
@@ -69,25 +105,22 @@
 
       <div class="tile tile--well tile--b">
         <p class="fig"><b class="num">$0.17</b> an hour</p>
-        <p>on demand in us-west-2, for this m6a.xlarge. The cheapest metal, c5n.metal, is $3.89.</p>
+        <p>on demand in us-west-2, for this m6a.xlarge. Metal starts at $2.18, or $3.89 with an <span class="nb">x86-64</span> CPU.</p>
         <a class="link" href="https://aws.amazon.com/ec2/pricing/on-demand/">AWS’s price list</a>
       </div>
 
       <div class="tile tile--split tile--c">
         <div class="tile__text">
           <p class="fig"><b class="num"><!--gen:n-proof-->38<!--/gen:n-proof--></b> checks</p>
-          <p>of virtax’s own release proof pass</p>
-          <a class="link" href="https://github.com/KingClaszzz/mangrove/blob/main/results/proof-0.1.27/log.txt">Read the proof’s log</a>
+          <p>of virtax’s own release proof pass, with 0.1.27 and with 0.1.28</p>
+          <p class="tile__actions">
+            <a class="link" href="https://github.com/KingClaszzz/mangrove/blob/main/results/proof-0.1.27/log.txt">Read the proof’s log</a>
+            <a class="link" href="https://github.com/KingClaszzz/mangrove/tree/main/results/virtax-0.1.28">Read the logs of 0.1.28</a>
+          </p>
         </div>
         <figure class="pane pane--flush" data-slot="proof" data-kind="product" data-alt="Lines from the log of virtax's release proof on this server, ending with PASS">
           <pre class="pane__body"><!--gen:proof--><span class="ln"><span class="at">09:29:14</span><span class="tx">ok: the machine runs x86_64</span></span><span class="ln"><span class="at">09:29:20</span><span class="tx">ok: resized to 4 processors and 4 GiB: online 0-3, MemTotal 2033304 -&gt; 4130456 kB, seen in 3 s</span></span><span class="ln"><span class="at">09:29:24</span><span class="tx">ok: a running machine, after hibernate and wake: the note is kept and the counter goes on (3 -&gt; 5)</span></span><span class="ln"><span class="at">09:29:27</span><span class="tx">ok: the machine from the point: the note is kept and the counter goes on (5 -&gt; 7)</span></span><span class="ln"><span class="at">09:29:42</span><span class="tx">ok: ping both ways over the plugged net</span></span><span class="ln"><span class="at">09:30:12</span><span class="tx">skipped: live moves: one worker has nowhere to move a machine</span></span><span class="ln ln--mark"><span class="at"></span><span class="tx">PASS</span></span><!--/gen:proof--></pre>
         </figure>
-      </div>
-
-      <div class="tile tile--well tile--d">
-        <p class="fig"><b class="num">6</b> host patches</p>
-        <p>five shown needed by leaving each out alone, one by a trace of KVM</p>
-        <a class="link" href="#faults">See what failed</a>
       </div>
 
     </div>
@@ -115,7 +148,7 @@
   <div class="container">
     <div class="head">
       <h2>Six faults stood in the way</h2>
-      <p class="lead">As published, PVM could not hibernate a machine and wake it.</p>
+      <p class="lead">As published, PVM could not hibernate a machine and wake it. Five panes here are runs with one host patch left out.</p>
     </div>
     <div class="switch" data-switch>
       <div class="tray" role="tablist" aria-label="The six faults">
@@ -139,7 +172,7 @@
         </figure>
       </div>
 
-      <div class="fault" role="tabpanel" id="f2" aria-labelledby="t2">
+      <div class="fault" role="tabpanel" id="f2" aria-labelledby="t2" hidden>
         <div class="fault__text">
           <h3>A restored guest lost its clock</h3>
           <p>PVM dropped the offset that keeps a guest’s TSC going. Machines woke and stood still until the server’s uptime caught up.</p>
@@ -151,7 +184,7 @@
         </figure>
       </div>
 
-      <div class="fault" role="tabpanel" id="f3" aria-labelledby="t3">
+      <div class="fault" role="tabpanel" id="f3" aria-labelledby="t3" hidden>
         <div class="fault__text">
           <h3>32-bit programs came back as 64-bit code</h3>
           <p>A restored vCPU entered the guest with the code segment of its reset. The test program notices, and ends.</p>
@@ -163,7 +196,7 @@
         </figure>
       </div>
 
-      <div class="fault" role="tabpanel" id="f4" aria-labelledby="t4">
+      <div class="fault" role="tabpanel" id="f4" aria-labelledby="t4" hidden>
         <div class="fault__text">
           <h3>Every TLS access became a fault</h3>
           <p>The TLS descriptors of 32-bit programs lived in KVM only. After a wake KVM emulated each access: 4.8 µs for what took 0.4 ns.</p>
@@ -175,7 +208,7 @@
         </figure>
       </div>
 
-      <div class="fault" role="tabpanel" id="f5" aria-labelledby="t5">
+      <div class="fault" role="tabpanel" id="f5" aria-labelledby="t5" hidden>
         <div class="fault__text">
           <h3>A vCPU not started yet could not be restored</h3>
           <p>A machine that got more processors right before it was hibernated never woke.</p>
@@ -187,34 +220,18 @@
         </figure>
       </div>
 
-      <div class="fault" role="tabpanel" id="f6" aria-labelledby="t6">
+      <div class="fault" role="tabpanel" id="f6" aria-labelledby="t6" hidden>
         <div class="fault__text">
           <h3>A compressed guest kernel did not boot</h3>
           <p>virtax’s VMM enters a kernel at its 64-bit entry. A compressed PVM guest died there, with nothing on its console.</p>
           <a class="link" href="https://github.com/KingClaszzz/mangrove/blob/main/guest/patches/0002-x86-boot-compressed-Map-the-whole-buffer-for-a-PVM-guest.patch">Read guest patch 2</a>
         </div>
         <figure class="pane" data-slot="fault-6" data-kind="product" data-alt="The lines that guest patch 2 adds to the kernel's decompressor">
-          <figcaption class="pane__name"><a href="https://github.com/KingClaszzz/mangrove/blob/main/guest/patches/0002-x86-boot-compressed-Map-the-whole-buffer-for-a-PVM-guest.patch">arch/x86/boot/compressed/ident_map_64.c</a><span>the fix</span></figcaption>
+          <figcaption class="pane__name"><a href="https://github.com/KingClaszzz/mangrove/blob/main/guest/patches/0002-x86-boot-compressed-Map-the-whole-buffer-for-a-PVM-guest.patch">arch/<wbr>x86/<wbr>boot/<wbr>compressed/<wbr>ident_map_64.c</a><span>the fix</span></figcaption>
           <pre class="pane__body"><!--gen:fault-6--><span class="ln ln--bare"><span class="at"></span><span class="tx">    /*</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">     * A PVM guest cannot take a page fault here: it has not told the</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">     * hypervisor where its events go, so the fault ends the guest. The</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">     * buffer that the kernel is decompressed into is mapped by the page</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">     * fault handler, unless startup_32() has mapped the first 4 GiB. A</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">     * loader that enters at startup_64() gets no such table. Map the buffer</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">     * now: it ends where this image ends and is init_size long, as</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">     * startup_64() placed it.</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">     */</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">    if (IS_ENABLED(CONFIG_PVM_GUEST) &amp;&amp; pvm_detected)</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">        kernel_add_identity_map((unsigned long)_end - boot_params_ptr-&gt;hdr.init_size,</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">                    (unsigned long)_end);</span></span><!--/gen:fault-6--></pre>
         </figure>
       </div>
     </div>
-  </div>
-</section>
-
-<section class="how" id="stack">
-  <div class="container how__in">
-    <div class="head">
-      <h2>Two kernels change, virtax does not</h2>
-      <p class="lead">PVM is KVM without the hardware: a machine’s kernel runs in ring 3.</p>
-    </div>
-    <ol class="stack" aria-label="The layers of one server, from a machine down to the instance">
-      <li><a class="slab" href="https://github.com/KingClaszzz/mangrove/blob/main/tests/saved"><b>A machine</b><span>any OCI image</span></a></li>
-      <li><a class="slab slab--ours" href="https://github.com/KingClaszzz/mangrove/tree/main/guest/patches"><b>Its kernel, 6.18.66</b><span>2 patches of ours</span></a></li>
-      <li><a class="slab" href="https://github.com/boxd-sh/virtax"><b>virtax 0.1.27</b><span>as boxd publishes it</span></a></li>
-      <li><a class="slab slab--ours" href="https://github.com/KingClaszzz/mangrove/tree/main/host/patches"><b>The server’s kernel, 7.4</b><span>6 patches of ours</span></a></li>
-      <li><a class="slab" href="https://github.com/KingClaszzz/mangrove/blob/main/results/server.txt"><b>An AWS m6a.xlarge</b><span>no <code>/dev/kvm</code></span></a></li>
-    </ol>
   </div>
 </section>
 
@@ -228,9 +245,9 @@
         <tr><td></td><th scope="col">virtax’s own figures</th><th scope="col">On Mangrove</th></tr>
       </thead>
       <tbody>
-        <tr><th scope="row">A new machine from an OCI image</th><td class="num"><b>0.685</b> s</td><td class="num"><b><!--gen:n-boot-->1.22<!--/gen:n-boot--></b> s</td></tr>
-        <tr><th scope="row">Hibernate</th><td class="num"><b>0.155</b> s</td><td class="num"><b><!--gen:n-hib-->0.26<!--/gen:n-hib--></b> s</td></tr>
-        <tr class="is-argued"><th scope="row">Wake</th><td class="num"><b>0.093</b> s</td><td class="num"><b><!--gen:n-wake-->0.089<!--/gen:n-wake--></b> s</td></tr>
+        <tr><th scope="row">A new machine from an OCI image</th><td class="num" data-label="virtax’s own figures"><b>0.685</b> s</td><td class="num" data-label="On Mangrove"><b><!--gen:n-boot-->1.26<!--/gen:n-boot--></b> s</td></tr>
+        <tr><th scope="row">Hibernate</th><td class="num" data-label="virtax’s own figures"><b>0.155</b> s</td><td class="num" data-label="On Mangrove"><b><!--gen:n-hib-->0.29<!--/gen:n-hib--></b> s</td></tr>
+        <tr class="is-argued"><th scope="row">Wake</th><td class="num" data-label="virtax’s own figures"><b>0.093</b> s</td><td class="num" data-label="On Mangrove"><b><!--gen:n-wake-->0.101<!--/gen:n-wake--></b> s</td></tr>
       </tbody>
     </table>
     <table class="figures figures--tight">
@@ -240,8 +257,8 @@
       <tbody><!--gen:cost--><tr><th scope="row">Sums that never leave the program</th><td class="num" data-label="On the server"><b>506</b> ms</td><td class="num" data-label="In a machine"><b>509</b> ms</td><td class="num" data-label="Times"><b>1.0</b></td></tr><tr><th scope="row">A system call</th><td class="num" data-label="On the server"><b>326</b> ns</td><td class="num" data-label="In a machine"><b>321</b> ns</td><td class="num" data-label="Times"><b>1.0</b></td></tr><tr><th scope="row">A page fault</th><td class="num" data-label="On the server"><b>1.7</b> µs</td><td class="num" data-label="In a machine"><b>10.3</b> µs</td><td class="num" data-label="Times"><b>6.0</b></td></tr><tr><th scope="row">A new process</th><td class="num" data-label="On the server"><b>91</b> µs</td><td class="num" data-label="In a machine"><b>448</b> µs</td><td class="num" data-label="Times"><b>4.9</b></td></tr><tr><th scope="row">A turn between two processes</th><td class="num" data-label="On the server"><b>7.8</b> µs</td><td class="num" data-label="In a machine"><b>18.4</b> µs</td><td class="num" data-label="Times"><b>2.3</b></td></tr><!--/gen:cost--></tbody>
     </table>
     <div class="cost__foot">
-      <p class="note">Above: <a href="https://docs.virtax.dev/internals/performance">virtax’s Performance page</a> and its release proof here. Below: the middle of three runs of <a href="https://github.com/KingClaszzz/mangrove/blob/main/tests/cost">tests/cost</a>.</p>
-      <p id="limits">Not proven here: live moves, efi machines, connected networks, strangers’ workloads. <a class="link" href="https://github.com/KingClaszzz/mangrove#limits">Read every limit</a></p>
+      <p class="note">Above: <a href="https://docs.virtax.dev/internals/performance">virtax’s Performance page</a> and the middle of <a href="https://github.com/KingClaszzz/mangrove/tree/main/results#the-runs-of-the-proof"><!--gen:n-runs-->seven<!--/gen:n-runs--> runs</a> of its release proof here. Below: the middle of three runs of <a href="https://github.com/KingClaszzz/mangrove/blob/main/tests/cost">tests/cost</a>.</p>
+      <p id="limits">Not proven here: other types of server, live moves, efi machines, connected networks, strangers’ workloads. <a class="link" href="https://github.com/KingClaszzz/mangrove#limits">Read every limit</a></p>
     </div>
   </div>
 </section>
@@ -270,14 +287,14 @@
   <div class="container close__in">
     <div class="head">
       <h2>Three commands: check, up, status</h2>
-      <p class="lead">An Ubuntu 24.04 server with an x86-64 CPU and no KVM.</p>
+      <p class="lead">An Ubuntu 24.04 server with an <span class="nb">x86-64</span> CPU and no KVM.</p>
       <p class="close__note">The new kernel is on trial first. Staged without <code>/dev/kvm</code>, the server was back on its own kernel <!--gen:n-back-->350<!--/gen:n-back--> s after the command. <a href="https://github.com/KingClaszzz/mangrove/blob/main/results/fallback/kvm.txt">Read that log</a></p>
       <p class="close__actions">
-        <button class="key" type="button" data-copy="git clone https://github.com/KingClaszzz/mangrove&#10;cd mangrove&#10;./mangrove check&#10;sudo ./mangrove up&#10;sudo mangrove status">Copy the commands</button>
+        <button class="key" type="button" data-copy-from="session">Copy the commands</button>
       </p>
     </div>
-    <figure class="pane pane--raised" data-slot="session" data-kind="product" data-alt="The three commands of Mangrove and what each printed on the m6a.xlarge">
-      <pre class="pane__body"><!--gen:session--><span class="ln ln--cmd ln--bare"><span class="at"></span><span class="tx">$ ./mangrove check</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">This server has no KVM. virtax can run on it with Mangrove.</span></span><span class="ln ln--cmd ln--bare"><span class="at"></span><span class="tx">$ sudo ./mangrove up</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">The server restarts now, once, and goes on by itself. Come back in some minutes: mangrove status</span></span><span class="ln ln--cmd ln--bare"><span class="at"></span><span class="tx">$ sudo mangrove status</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">This server runs Mangrove's kernel, and virtax is up on it. To use it, as root:</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">  export VIRTAX_API=172.31.7.230</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">  export VIRTAX_API_KEY=$(cat /var/lib/mangrove/virtax/.virtax-state/api-key)</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">  vx node list</span></span><!--/gen:session--></pre>
+    <figure class="pane pane--raised" data-slot="session" data-kind="product" data-alt="Getting Mangrove, then its three commands and what each printed on the m6a.xlarge">
+      <pre class="pane__body"><!--gen:session--><span class="ln ln--cmd ln--bare"><span class="at"></span><span class="tx">$ git clone https://github.com/KingClaszzz/mangrove &amp;&amp; cd mangrove</span></span><span class="ln ln--cmd ln--bare"><span class="at"></span><span class="tx">$ ./mangrove check</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">This server has no KVM. virtax can run on it with Mangrove.</span></span><span class="ln ln--cmd ln--bare"><span class="at"></span><span class="tx">$ sudo ./mangrove up</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">The server restarts now, once, and goes on by itself. Come back in some minutes: mangrove status</span></span><span class="ln ln--cmd ln--bare"><span class="at"></span><span class="tx">$ sudo mangrove status</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">This server runs Mangrove's kernel, and virtax is up on it. To use it, as root:</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">  export VIRTAX_API=172.31.7.230</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">  export VIRTAX_API_KEY=$(cat /var/lib/mangrove/virtax/.virtax-state/api-key)</span></span><span class="ln ln--bare"><span class="at"></span><span class="tx">  vx node list</span></span><!--/gen:session--></pre>
     </figure>
   </div>
 </section>
@@ -287,7 +304,7 @@
 <footer class="foot" id="index">
   <div class="container foot__in">
     <div class="foot__about">
-      <p class="wordmark">Mangrove</p>
+      <p class="wordmark"><svg viewBox="0 0 32 32" aria-hidden="true"><path class="m1" d="M16 15 29 21.5 16 28 3 21.5z"/><path class="m2" d="M16 9.5 29 16 16 22.5 3 16z"/><path class="m3" d="M16 4 29 10.5 16 17 3 10.5z"/></svg>Mangrove</p>
       <p>Made for the <a href="https://virtax.dev/hackathon">virtax Holiday Hackathon</a>, December 2026. Scripts MIT, patches GPL-2.0-only.</p>
     </div>
     <nav aria-labelledby="fl-1">
@@ -333,10 +350,10 @@
   <label class="visually-hidden" for="palette-q">Filter the sections</label>
   <input id="palette-q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder="Type to filter">
   <ul>
+    <li><a href="#stack">The layers of one server</a></li>
     <li><a href="#install">The install, replayed</a></li>
     <li><a href="#restart">Hibernate, restart, wake</a></li>
     <li><a href="#faults">The six faults</a></li>
-    <li><a href="#stack">The layers of one server</a></li>
     <li><a href="#cost">What it costs</a></li>
     <li><a href="#fix">The seventh fault</a></li>
     <li><a href="#limits">What is not proven</a></li>
@@ -345,6 +362,6 @@
   </ul>
 </dialog>
 
-<script src="page.js" defer></script>
+<script src="page.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>

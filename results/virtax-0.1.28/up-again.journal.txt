@@ -1,0 +1,62 @@
+2026-12-31T04:46:18+00:00 quince systemd[1]: Starting mangrove-up.service - Mangrove: keeps the kernel on trial or goes back, then installs virtax...
+2026-12-31T04:46:18+00:00 quince mangrove[1046]: The kernel is good, and is kept.
+2026-12-31T04:46:19+00:00 quince mangrove[1321]: Installing virtax-install 0.1.28 (linux-x86_64)...
+2026-12-31T04:46:19+00:00 quince mangrove[1321]: Installed virtax-install 0.1.28 to /var/lib/mangrove/virtax/virtax-install
+2026-12-31T04:46:19+00:00 quince mangrove[1321]: This script checks the program against the release's SHA256SUMS only. To check where it was built too, with the GitHub CLI:
+2026-12-31T04:46:19+00:00 quince mangrove[1321]:   curl -fsSLO https://storage.googleapis.com/virtax-releases/releases/0.1.28/virtax-install-linux-x86_64
+2026-12-31T04:46:19+00:00 quince mangrove[1321]:   gh attestation verify virtax-install-linux-x86_64 --repo boxd-sh/virtax --signer-workflow boxd-sh/virtax/.github/workflows/release.yml --source-ref refs/heads/main
+2026-12-31T04:46:19+00:00 quince mangrove[1321]: Write a starter cluster file beside it with:
+2026-12-31T04:46:19+00:00 quince mangrove[1321]:   /var/lib/mangrove/virtax/virtax-install init
+2026-12-31T04:46:19+00:00 quince mangrove[1477]: Installing vx 0.1.28 (linux-x86_64)...
+2026-12-31T04:46:20+00:00 quince mangrove[1477]: Installed vx to /usr/local/bin/vx
+2026-12-31T04:46:20+00:00 quince mangrove[1477]: This script checks the archive against the release's SHA256SUMS only. To check where it was built too, with the GitHub CLI:
+2026-12-31T04:46:20+00:00 quince mangrove[1477]:   curl -fsSLO https://storage.googleapis.com/virtax-releases/releases/0.1.28/vx-linux-x86_64.tar.gz
+2026-12-31T04:46:20+00:00 quince mangrove[1477]:   gh attestation verify vx-linux-x86_64.tar.gz --repo boxd-sh/virtax --signer-workflow boxd-sh/virtax/.github/workflows/release.yml --source-ref refs/heads/main
+2026-12-31T04:46:20+00:00 quince mangrove[1477]: Enable shell completions with:
+2026-12-31T04:46:20+00:00 quince mangrove[1477]:   vx completion --help
+2026-12-31T04:46:20+00:00 quince mangrove[1525]: virtax-install: the cluster file is cluster.toml, and its state is in ./.virtax-state
+2026-12-31T04:46:20+00:00 quince mangrove[1525]: virtax-install: target release 0.1.28 (the host module built on each worker from virtax-host-dkms_0.1.28_all.deb)
+2026-12-31T04:46:20+00:00 quince mangrove[1525]: virtax-install: running preflight checks over SSH...
+2026-12-31T04:46:20+00:00 quince mangrove[1525]:   ok: ctl-0 (root@127.0.0.1)
+2026-12-31T04:46:21+00:00 quince mangrove[1525]:   ok: ingress-0 (root@127.0.0.1)
+2026-12-31T04:46:21+00:00 quince mangrove[1525]:   ok: worker-0 (root@127.0.0.1)
+2026-12-31T04:46:21+00:00 quince mangrove[1525]:   warning: root@127.0.0.1: the host forwards nothing unless a rule lets it (iptables' FORWARD policy is DROP, as Docker or ufw sets it, and FORWARD, or the DOCKER-USER it jumps to, has no rule of the two below's shapes letting 10.128.0.0/10 out and back before anything that may drop them), so machines reach nothing outside; let them, in Docker's chain for the host's own rules: iptables -I DOCKER-USER -s 10.128.0.0/10 -j ACCEPT; iptables -I DOCKER-USER -d 10.128.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT. Rules added so are gone at the host's next start unless kept (iptables-persistent, or the firewall's own files)
+2026-12-31T04:46:21+00:00 quince mangrove[1525]: virtax-install: every node is on one host, a single node: each takes an address of its own from 10.255.255.248/29 (worker 10.255.255.249, ingress 10.255.255.250, control 10.255.255.251); the API is reached at 172.31.7.230:7400
+2026-12-31T04:46:28+00:00 quince mangrove[1525]: virtax-install: converging control node 'ctl-0' on root@127.0.0.1 (virtax-control.service inactive, virtax-console.service inactive)...
+2026-12-31T04:46:30+00:00 quince mangrove[1525]:   virtax-node[control]: control binaries 0.1.28 are already installed
+2026-12-31T04:46:30+00:00 quince mangrove[1525]:   virtax-node[control]: the single node's network is made
+2026-12-31T04:46:30+00:00 quince mangrove[1525]:   virtax-node[control]: virtax-control.service started
+2026-12-31T04:46:30+00:00 quince mangrove[1525]:   virtax-node[control]: virtax-console.service started
+2026-12-31T04:46:30+00:00 quince mangrove[1525]: virtax-install: connected to control plane leader ctl-0
+2026-12-31T04:46:31+00:00 quince mangrove[1525]: virtax-install: converging worker 'worker-0' on root@127.0.0.1 (virtax-storage.service inactive, virtax-worker.service inactive, virtax-unanswered.service not enabled)...
+2026-12-31T04:46:33+00:00 quince mangrove[1525]:   virtax-node[worker]: downloading manifest.json
+2026-12-31T04:46:33+00:00 quince mangrove[1525]:   virtax-node[worker]: worker binaries 0.1.28 are already installed
+2026-12-31T04:46:33+00:00 quince mangrove[1525]:   virtax-node[worker]: this host forwards packets already: left as it is
+2026-12-31T04:46:33+00:00 quince mangrove[1525]:   virtax-node[worker]: guest bundle 0.1.28 is already installed
+2026-12-31T04:46:33+00:00 quince mangrove[1525]:   virtax-node[worker]: the single node's network is already up to date
+2026-12-31T04:46:33+00:00 quince mangrove[1525]:   virtax-node[worker]: virtax-storage.service started
+2026-12-31T04:46:33+00:00 quince mangrove[1525]:   virtax-node[worker]: virtax-worker.service started
+2026-12-31T04:46:34+00:00 quince mangrove[1525]: virtax-install: converging ingress node 'ingress-0' on root@127.0.0.1 (virtax-ingress.service inactive)...
+2026-12-31T04:46:35+00:00 quince mangrove[1525]:   virtax-node[ingress]: ingress binary 0.1.28 is already installed
+2026-12-31T04:46:35+00:00 quince mangrove[1525]:   virtax-node[ingress]: this host forwards packets already: left as it is
+2026-12-31T04:46:35+00:00 quince mangrove[1525]:   virtax-node[ingress]: the single node's network is already up to date
+2026-12-31T04:46:35+00:00 quince mangrove[1525]:   virtax-node[ingress]: virtax-ingress.service started
+2026-12-31T04:46:37+00:00 quince mangrove[1525]: Virtax 0.1.28 is up!
+2026-12-31T04:46:37+00:00 quince mangrove[1525]:   control nodes: 1
+2026-12-31T04:46:37+00:00 quince mangrove[1525]:   joined learners: 2
+2026-12-31T04:46:37+00:00 quince mangrove[1525]:   state directory: ./.virtax-state
+2026-12-31T04:46:37+00:00 quince mangrove[1525]:   operator API key: ./.virtax-state/api-key
+2026-12-31T04:46:37+00:00 quince mangrove[1525]:   control API for callers: 172.31.7.230:7400
+2026-12-31T04:46:37+00:00 quince mangrove[1525]:   web console: http://10.255.255.251:7480
+2026-12-31T04:46:37+00:00 quince mangrove[1046]: virtax is up.
+2026-12-31T04:46:37+00:00 quince mangrove[4265]: This server runs Mangrove's kernel, and virtax is up on it. To use it, as root:
+2026-12-31T04:46:37+00:00 quince mangrove[4265]:   export VIRTAX_API=172.31.7.230
+2026-12-31T04:46:37+00:00 quince mangrove[4265]:   export VIRTAX_API_KEY=$(cat /var/lib/mangrove/virtax/.virtax-state/api-key)
+2026-12-31T04:46:37+00:00 quince mangrove[4265]:   vx node list
+2026-12-31T04:46:37+00:00 quince mangrove[4272]: This server's firewall drops what it forwards (Docker or ufw sets that), so machines reach nothing outside yet.
+2026-12-31T04:46:37+00:00 quince mangrove[4272]: Let them through:
+2026-12-31T04:46:37+00:00 quince mangrove[4272]:   iptables -I DOCKER-USER -s 10.128.0.0/10 -j ACCEPT
+2026-12-31T04:46:37+00:00 quince mangrove[4272]:   iptables -I DOCKER-USER -d 10.128.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+2026-12-31T04:46:37+00:00 quince systemd[1]: mangrove-up.service: Deactivated successfully.
+2026-12-31T04:46:37+00:00 quince systemd[1]: Finished mangrove-up.service - Mangrove: keeps the kernel on trial or goes back, then installs virtax.
+2026-12-31T04:46:37+00:00 quince systemd[1]: mangrove-up.service: Consumed 1.368s CPU time, 50.2M memory peak, 0B memory swap peak.

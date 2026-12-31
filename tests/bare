@@ -1,0 +1,56 @@
+#!/bin/bash
+# Does virtax's host module build on a server that has no compiler?
+#
+#   tests/bare [VERSION]    in a stock ubuntu:24.04 container on this server: Mangrove's headers package goes in as
+#                           `mangrove up` puts it on a server, then virtax's host module package as virtax's
+#                           installer installs it. Says what apt brought and what DKMS built.
+#
+# A container has the server's kernel, and DKMS builds for the kernel that runs, so this runs on Mangrove's kernel.
+# Nothing on the server itself changes. It needs docker, and the packages that `mangrove up` keeps in
+# /var/lib/mangrove/packages.
+set -euo pipefail
+
+version=${1:-0.1.27}
+kernel=7.4.0-mangrove
+base=https://storage.googleapis.com/virtax-releases/releases/$version
+[ "$(uname -r)" = "$kernel" ] || { echo "bare: this server runs $(uname -r), not $kernel: sudo ./mangrove up comes first" >&2; exit 2; }
+work=$(mktemp -d)
+trap 'find "$work" -delete' EXIT
+cd "$work"
+curl -fsSLO "$base/virtax-host-dkms_${version}_all.deb"
+curl -fsSL "$base/SHA256SUMS" | grep " virtax-host-dkms_${version}_all.deb\$" | sha256sum -c --quiet -
+
+cat >inside <<'IN'
+set -u
+export DEBIAN_FRONTEND=noninteractive LC_ALL=C
+kernel=$1 version=$2
+say() { echo "\$ $*"; }
+say "command -v gcc cc make dkms"
+command -v gcc cc make dkms || echo "(none of them)"
+apt-get update -qq >/dev/null
+# libelf is asked for as `mangrove up` asks for it: objtool in the headers package needs it.
+say "apt-get install ./linux-headers-${kernel}_*.deb libelf1t64"
+apt-get install -y -q --no-install-recommends /mangrove/linux-headers-"$kernel"_*.deb libelf1t64 >/tmp/headers.log 2>&1 ||
+	{ tail -n 20 /tmp/headers.log; echo "FAIL: the headers package is not installed"; exit 1; }
+say "apt-get install --no-install-recommends ./virtax-host-dkms_${version}_all.deb"
+start=$(date +%s)
+if ! apt-get install -y -q --no-install-recommends /virtax/virtax-host-dkms_"$version"_all.deb >/tmp/module.log 2>&1; then
+	tail -n 15 /tmp/module.log
+	tail -n 12 /var/lib/dkms/virtax-host/"$version"/build/make.log 2>/dev/null
+	echo "FAIL: DKMS did not build the module"
+	exit 1
+fi
+grep -E "newly installed|^Need to get" /tmp/module.log
+echo "($(($(date +%s) - start)) s)"
+say "gcc --version"
+gcc --version | head -n 1
+say "dkms status"
+dkms status
+ko=$(find /lib/modules/"$kernel" -name 'virtax_host.ko*' | head -n 1)
+[ -n "$ko" ] || { echo "FAIL: no virtax_host.ko under /lib/modules/$kernel"; exit 1; }
+say "modinfo -F vermagic $ko"
+modinfo -F vermagic "$ko"
+echo "PASS: apt brought the compiler, and DKMS built virtax's host module for $kernel"
+IN
+
+docker run --rm -v /var/lib/mangrove/packages:/mangrove:ro -v "$work":/virtax:ro ubuntu:24.04 bash /virtax/inside "$kernel" "$version"

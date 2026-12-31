@@ -1,0 +1,53 @@
+# A stock ubuntu:24.04 container on Mangrove's kernel: dpkg -i linux-headers-7.4.0-mangrove_0.1.0_amd64.deb, then
+# apt-get install -y --no-install-recommends ./virtax-host-dkms_0.1.27_all.deb. Nothing asked apt for libelf1t64 yet.
+
+apt exit 100
+=== make.log (last 60 lines)
+DKMS make.log for virtax-host-0.1.27 for kernel 7.4.0-mangrove (x86_64)
+Wed Dec 30 17:13:47 UTC 2026
+words=$(sh ./compiler '/lib/modules/7.4.0-mangrove/build') && \
+make -C '/lib/modules/7.4.0-mangrove/build' M='/var/lib/dkms/virtax-host/0.1.27/build' $words VIRTAX_TEST_HOOKS='' \
+	KCFLAGS='-ffile-prefix-map=/var/lib/dkms/virtax-host/0.1.27/build=.' "CFLAGS_c/main.o=-include /var/lib/dkms/virtax-host/0.1.27/build/version.h" modules
+make[1]: Entering directory '/usr/src/linux-headers-7.4.0-mangrove'
+make[2]: Entering directory '/var/lib/dkms/virtax-host/0.1.27/build'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+  You are using:           gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+warning: pahole version differs from the one used to build the kernel
+  The kernel was built with: 125
+  You are using:             0
+  CC [M]  c/main.o
+  CC [M]  c/parallel.o
+  CC [M]  c/heap.o
+  CC [M]  c/lock.o
+  CC [M]  c/store.o
+  CC [M]  c/page.o
+  CC [M]  c/file.o
+  CC [M]  c/inode.o
+c/file.c: In function 'virtax_file_open_away':
+c/file.c:84:9: warning: ignoring return value of 'file_check_and_advance_wb_err' declared with attribute 'warn_unused_result' [-Wunused-result]
+   84 |         file_check_and_advance_wb_err(file);
+      |         ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+  CC [M]  c/fault.o
+  CC [M]  c/control.o
+  CC [M]  c/memory.o
+  CC [M]  c/storage.o
+  CC [M]  c/away.o
+  CC [M]  zig.o
+  LD [M]  virtax_host.o
+/usr/src/linux-headers-7.4.0-mangrove/tools/objtool/objtool: error while loading shared libraries: libelf.so.1: cannot open shared object file: No such file or directory
+make[4]: *** [/usr/src/linux-headers-7.4.0-mangrove/scripts/Makefile.build:531: virtax_host.o] Error 127
+make[4]: *** Deleting file 'virtax_host.o'
+make[3]: *** [/usr/src/linux-headers-7.4.0-mangrove/Makefile:2247: .] Error 2
+make[2]: *** [/usr/src/linux-headers-7.4.0-mangrove/Makefile:248: __sub-make] Error 2
+make[2]: Leaving directory '/var/lib/dkms/virtax-host/0.1.27/build'
+make[1]: *** [Makefile:248: __sub-make] Error 2
+make[1]: Leaving directory '/usr/src/linux-headers-7.4.0-mangrove'
+make: *** [Makefile:13: modules] Error 2
+=== the prebuilt tools of the headers package and what they need
+scripts/basic/fixdep: all libraries found
+scripts/mod/modpost: all libraries found
+tools/objtool/objtool: 	libelf.so.1 => not found;
+tools/bpf/resolve_btfids/resolve_btfids: not in the package
+scripts/sign-file: all libraries found
+scripts/sorttable: all libraries found

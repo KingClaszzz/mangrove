@@ -1,0 +1,30 @@
+$ vx node list
+NAME       KIND     ARCHITECTURE  ADDRESS         MEMBERSHIP  PLACEMENT  HEALTH  BUILD             RULES
+ctl-0      control  x86-64        10.255.255.251                                 c4473dc9b62ba4b2  5-15
+ingress-0  ingress  x86-64        10.255.255.250  serving                alive   c4473dc9b62ba4b2  5-15
+worker-0   worker   x86-64        10.255.255.249  serving     included   alive   c4473dc9b62ba4b2  5-15
+$ tests/saved put
+04:44:02 ok: machine spare is mch_55d7041133d1c60a8d8c
+│ Waiting for the disk dsk_ce7334e0ac286fbca44e…
+│ Creating machine mch_2fc2f75ab1f02d30bd7f
+04:44:05 ok: machine cs is mch_2fc2f75ab1f02d30bd7f
+04:44:08 ok: a 32-bit program runs in cs
+│ Waiting for the disk dsk_d2cd600675c56f65f4ed…
+│ Creating machine mch_3654d25adfe7e06fbc07
+04:44:11 ok: machine tls is mch_3654d25adfe7e06fbc07
+04:44:13 ok: a 32-bit program runs in tls
+04:44:14 ok: plain is hibernated, in 315 ms
+04:44:14 ok: spare is hibernated, in 808 ms
+04:44:15 ok: cs is hibernated, in 972 ms
+04:44:16 ok: tls is hibernated, in 952 ms
+04:44:16 PASS
+$ vx machine list
+ID                        NAME         KIND  PHASE       CPUS  MEMORY  WORKER
+mch_539e5587bbeb06164ef8  saved-plain  oci   hibernated  1     1 GiB
+mch_55d7041133d1c60a8d8c  saved-spare  oci   hibernated  4     1 GiB
+mch_2fc2f75ab1f02d30bd7f  saved-cs     oci   hibernated  1     1 GiB
+mch_3654d25adfe7e06fbc07  saved-tls    oci   hibernated  1     1 GiB
+$ sudo mangrove down
+virtax is stopped. Its machines and their disks stay in /var/lib/virtax; a machine that still runs ends with the restart.
+The next restart brings kernel 7.0.0-1015-aws. Run mangrove down again after it, to remove what is left.
+(exit 0)

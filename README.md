@@ -3,15 +3,16 @@
 virtax on servers that have no KVM.
 
 virtax needs `/dev/kvm`. On AWS its guide says ["Use a metal instance for each worker"](https://docs.virtax.dev/setup/install/aws),
-and metal starts at $3.89 an hour. The Intel types that AWS
+and metal starts at $2.18 an hour, or $3.89 with an x86-64 CPU. The Intel types that AWS
 [lets nest](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/amazon-ec2-nested-virtualization.html) are, in the
 same guide, "not a setup we test". Every other instance has no KVM at all: all of the AMD ones, all of the
 Graviton ones, the older Intel ones, and any other virtual server whose provider does not pass virtualization on.
 
-Mangrove gives such a server a `/dev/kvm` that is made in software (PVM), and then installs virtax on it with
-virtax's own installer. Nothing of virtax is changed: the release, its binaries and `vx` are the ones boxd publishes.
+Where the CPU is x86-64, Mangrove gives such a server a `/dev/kvm` that is made in software (PVM), and then installs
+virtax on it with virtax's own installer. Nothing of virtax is changed: the release, its binaries and `vx` are the
+ones boxd publishes.
 
-The runs below, replayed from their logs: <https://kingclaszzz.github.io/mangrove/>
+The runs below, replayed from their logs: <https://www.aryanur.me/mangrove/>
 
 ```console
 $ ./mangrove check
@@ -29,13 +30,15 @@ This server runs Mangrove's kernel, and virtax is up on it. To use it, as root:
 ## What it does, with the numbers
 
 Everything here ran on one AWS `m6a.xlarge` (4 vCPUs of an AMD EPYC 7R13, 16 GB, and neither `svm` nor `vmx` in
-`/proc/cpuinfo`) with virtax 0.1.27. It costs $0.17 an hour; `c5n.metal`, the cheapest x86-64 metal instance, costs
-$3.89 (AWS's on-demand prices for Linux in us-west-2, price list of 29 December 2026). On this server virtax's
-installer stops at its first check, before it changes anything: `/dev/kvm is missing on worker host`
-([log](results/refusal/refusal.txt)). The logs of everything below are in [`results/`](results).
+`/proc/cpuinfo`), with virtax 0.1.27 where no other release is named. It costs $0.17 an hour. `c6g.metal`, the
+cheapest metal instance, costs $2.18, and `c5n.metal`, the cheapest with an x86-64 CPU, $3.89 (AWS's on-demand
+prices for Linux in us-west-2, price list of 29 December 2026). On this server virtax's installer stops at its first
+check, before it changes anything: `/dev/kvm is missing on worker host` ([log](results/refusal/refusal.txt)). The
+logs of everything below are in [`results/`](results).
 
-- **From no KVM to a running cluster in 122 seconds.** That is `mangrove up` with one restart of the server in it
-  and nobody at the keyboard. ([logs](results/up))
+- **From no KVM to a running cluster in 122 seconds.** That is `sudo ./mangrove up` with the kernel taken from
+  release 0.1.0, one restart of the server in it and nobody at the keyboard. ([logs](results/up)) A day later, with
+  the script as it is now, the same took 125 seconds. ([logs](results/up-31-dec))
 - **virtax's own release proof passes.** `installer/try/hosts-proof single` is the script that virtax's nightly runs
   against a host: it installs the release, makes machines, resizes, hibernates and wakes them, plugs disks and nets,
   calls their public ports and takes all of it down again. It is not changed here, and it ends with `PASS`: 38 checks,
@@ -50,19 +53,29 @@ installer stops at its first check, before it changes anything: `/dev/kvm is mis
   ([rounds](results/soak/rounds.log), [restarts](results/soak/restarts.log)) A longer run before it ended at its
   369th hibernation with virtax's storage pool full, which is not a matter of PVM:
   [`results/pool`](results/pool).
+- **It runs the release of virtax that came out afterwards.** virtax 0.1.28 was published on 30 December, after
+  the runs above. The guest module it ships is the one of 0.1.27, byte for byte, so this release of Mangrove runs it
+  with nothing built again. `sudo VIRTAX=0.1.28 ./mangrove up` took a server with nothing on it to a cluster of
+  0.1.28 in 123 seconds. The release proof of 0.1.28 ends with `PASS` as well, in each of four runs: 38 checks,
+  none failed, the same one skipped. Four machines that were hibernated on it woke whole after a restart of the
+  server, in 138 to 166 ms, and in ten rounds of the soak all 40 hibernations and wakes were good.
+  ([logs](results/virtax-0.1.28))
 
 virtax publishes its own figures for the same actions, measured on two workers with one AMD EPYC 9354 each. Ours are
-one run of its release proof on the `m6a.xlarge`. The hardware differs and so do the tools, so this says what to
-expect and is not a ranking.
+the middle values of seven runs of its release proof on the `m6a.xlarge`. The hardware differs and so do the tools,
+so this says what to expect and is not a ranking.
 
 | | virtax, on its own hardware | on Mangrove |
 |---|---|---|
-| A new machine from an OCI image, from the call until it runs | 0.685 s | 1.22 s |
-| Hibernate | 0.155 s | 0.26 s |
-| Wake | 0.093 s | 0.089 s |
+| A new machine from an OCI image, from the call until it runs | 0.685 s | 1.26 s |
+| Hibernate | 0.155 s | 0.29 s |
+| Wake | 0.093 s | 0.101 s |
 
 The left column is from [virtax's Performance page](https://docs.virtax.dev/internals/performance) (medians of 3 to
-5 runs), the right one from [`results/proof-0.1.27/figures`](results/proof-0.1.27/figures).
+5 runs). The right one is from the seven logs of the proof in [`results/`](results/README.md#the-runs-of-the-proof):
+three runs with virtax 0.1.27 and four with 0.1.28. Over the seven, a wake took 87 to 105 ms and a hibernation 258
+to 304 ms. A new machine took 1.22 to 1.27 s, and 4.2 s in the one run that came first after the server had been
+stopped for about ten hours.
 
 What PVM costs shows where a program asks its kernel for something. [`tests/cost`](tests/cost) runs one
 program on the server itself and in a machine on it:
@@ -84,7 +97,8 @@ The new process was worse when it was first measured: 780 µs in about half of t
 
 ## Run it
 
-On an Ubuntu 24.04 server with an x86-64 CPU and no KVM:
+On an Ubuntu 24.04 server with an x86-64 CPU and no KVM, 4 GB of memory or more and 90 GB free on its disk (virtax
+keeps the machines' disks in a file of 64 GB):
 
 ```sh
 git clone https://github.com/KingClaszzz/mangrove
@@ -110,6 +124,17 @@ that panics as it boots, its own kernel was starting 3 seconds after the panic
 ([log](results/down/on-mangrove.txt)), and once more after the restart, to remove what is left
 ([log](results/down/after-the-restart.txt)). After a trial that failed, one `down` removes the kernel that was
 tried ([log](results/down/after-a-trial.txt)).
+
+virtax's files and the machines' disks stay through that, so `up` brings the same cluster back. Four machines that
+were hibernated before the first `down` woke whole after the next `up`, in 142 to 165 ms
+([logs](results/again)). For that `up`, apt was made as it is on a server that was started a minute ago: no lists
+of packages, and both of its locks held by something else. `up` fetches the lists and waits for the locks
+([apt's words](results/again/apt.txt)).
+
+`up` installs virtax 0.1.27, the release that the runs here were measured on. `sudo VIRTAX=0.1.28 ./mangrove up`
+installs 0.1.28 in its place. That is for a server with no cluster yet. A cluster that is already on the server
+keeps its release, and `up` says so ([log](results/virtax-0.1.28/kept.txt)): taking a cluster to another release
+is virtax's upgrade, which has notes of its own.
 
 A server that has KVM of its own is told so by `check` and left alone: with Mangrove it would only be slower.
 
@@ -174,7 +199,9 @@ With the patch every start is the fast one, and KVM emulates 9 writes for a new 
 
 - [`tests/proof`](tests/proof) runs virtax's own release proof on this one server. The proof is made to run from a
   second computer, because it calls the machines' public ports. [`tests/caller`](tests/caller) is that computer: a
-  network namespace whose packets arrive on the server's card as a neighbour's would.
+  network namespace whose packets arrive on the server's card as a neighbour's would. The proof installs a cluster
+  of its own, so `tests/proof --replace` takes the running virtax off first, and `sudo ./mangrove up` puts one back
+  afterwards ([log](results/release/up-after-proof.txt)).
 - [`tests/saved`](tests/saved) makes four machines with something to lose (a counter, processors not started yet,
   a 32-bit program, a 32-bit program with thread-local storage), hibernates them, and wakes them after a restart of
   the server. `rounds N` hibernates and wakes them N times and keeps the time of each. `restarts N` restarts the
@@ -185,8 +212,11 @@ With the patch every start is the fast one, and KVM emulates 9 writes for a new 
   the machine takes for a system call, a page fault, a new process and a turn between two processes.
 - [`tests/forks`](tests/forks) starts one program eight times in a machine and says for each start what a new
   process cost and how many writes KVM emulated for it.
+- [`tests/bare`](tests/bare) builds virtax's host module in a stock `ubuntu:24.04` container on the server, where
+  there is no compiler until apt brings one.
 
-The tests need `jq` and `gcc` on the server, and `tests/proof` needs `git` and `go` as well.
+The tests need `jq` and `gcc` on the server; `tests/proof` needs `git` and `go` as well, and `tests/bare` needs
+`docker`.
 [`results/`](results) says which log came from which run.
 
 ## Limits
@@ -197,7 +227,8 @@ The tests need `jq` and `gcc` on the server, and `tests/proof` needs `git` and `
 - What asks the kernel for something costs more in a machine than on the server: see the second table above.
 - On a single node each hibernation keeps 128 MiB of virtax's storage pool until the machine's disk is removed,
   and a pool of 64 GiB has room for about 380 of them. This is in virtax's storage, where PVM has no part, but
-  a long soak runs into it: [`results/pool`](results/pool).
+  a long soak runs into it: [`results/pool`](results/pool). 0.1.28 does the same
+  ([log](results/virtax-0.1.28/rounds.txt)).
 - x86-64 only, and not on a CPU with the Meltdown fault. `mangrove check` refuses those.
 - The server runs Mangrove's kernel in place of its distribution's. The packages are built for Ubuntu 24.04.
 - One server of one type, an AMD `m6a.xlarge`, is what was tested. Nothing here was tried on an Intel CPU, on
@@ -206,21 +237,35 @@ The tests need `jq` and `gcc` on the server, and `tests/proof` needs `git` and `
 - Linux 7.4 is newer than the kernels virtax is tested on, and its verifier refuses one of the worker's packet
   programs, `at_the_connected_machine`. The worker says so at its start and carries no net of a connected (EVPN)
   network; the cluster's own networks work. virtax's own test for this,
-  `worker/network/tests/loads.rs`, shows it: [`results/loads`](results/loads/loads.txt).
-- virtax's installer builds its host module on the server with DKMS. The `dkms` package depends on `gcc` and
-  `make`, so apt brings them, but the test server had a compiler already: an install on a server without one
-  was not run.
-- Each release of virtax needs its guest module built for Mangrove's kernel. This one knows 0.1.26 and 0.1.27, and
-  the worker refuses to start with a clear line on any other.
+  `worker/network/tests/loads.rs`, shows it: [`results/loads`](results/loads/loads.txt). The worker of 0.1.28
+  says the same ([log](results/virtax-0.1.28/worker.journal.txt)).
+- virtax's installer builds its host module on the server with DKMS, and the test server had a compiler already,
+  so a whole install on a server without one was not run. What was run is the part that needs one, in a stock
+  `ubuntu:24.04` userland on Mangrove's kernel: apt brings `gcc` and `make` with `dkms`, and DKMS builds the module
+  ([log](results/bare/build.txt)). The first run of it failed: `objtool` in the headers package needs `libelf`,
+  and the package does not ask for it ([log](results/bare/without-libelf.txt)). Every Ubuntu server has it through
+  `iproute2`, and `up` asks apt for it as well now.
+- Each release of virtax needs its guest module built for Mangrove's kernel. This one has it for 0.1.26 and 0.1.27,
+  and so for 0.1.28, which ships the module of 0.1.27 again. On a release with another module the worker refuses
+  to start, with a clear line.
+- On 0.1.28 only the install, the release proof, the restart with four hibernated machines and ten rounds of the
+  soak were run. The 80 rounds, the 20 restarts, the costs and the six faults are from 0.1.27.
 
-## What is ours and what is not
+## What is new
 
-Ours, all made during the hackathon: the patches in `host/patches` and `guest/patches`, the `mangrove` script, the
-generator and prepare pair, the build scripts and the tests.
+All of this repository was made during the hackathon, and none of it existed before:
 
-Not ours: PVM (Lai Jiangshan, Hou Wenlong and others at Ant Group and Alibaba), its port to Linux 7.4 (PodUtils,
-podos), the PVM guest branch for 6.18 (virt-pvm/linux), and virtax itself (boxd). The build scripts fetch each of
-them at a commit that is written in the script.
+- eight kernel patches, six for the server in [`host/patches`](host/patches) and two for machines in
+  [`guest/patches`](guest/patches);
+- [`mangrove`](mangrove): the check of a server, the trial of the kernel with its way back, and the install;
+- [`guest/generator`](guest/generator) and [`guest/prepare`](guest/prepare), which make virtax's worker boot
+  machines with a PVM guest kernel and leave its unit as the installer wrote it;
+- the two build scripts and the release workflow;
+- the tests in [`tests/`](tests), and the logs of their runs in [`results/`](results).
+
+Not new and not ours: PVM (Lai Jiangshan, Hou Wenlong and others at Ant Group and Alibaba), its port to Linux 7.4
+(PodUtils, podos), the PVM guest branch for 6.18 (virt-pvm/linux), and virtax itself (boxd). The build scripts
+fetch each of them at a commit that is written in the script.
 
 ## Build it
 

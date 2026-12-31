@@ -1,0 +1,14 @@
+$ command -v gcc cc make dkms
+(none of them)
+$ apt-get install ./linux-headers-7.4.0-mangrove_*.deb libelf1t64
+$ apt-get install --no-install-recommends ./virtax-host-dkms_0.1.27_all.deb
+2 upgraded, 49 newly installed, 0 to remove and 4 not upgraded.
+Need to get 64.4 MB/64.6 MB of archives.
+(18 s)
+$ gcc --version
+gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0
+$ dkms status
+virtax-host/0.1.27, 7.4.0-mangrove, x86_64: installed
+$ modinfo -F vermagic /lib/modules/7.4.0-mangrove/updates/dkms/virtax_host.ko
+7.4.0-mangrove SMP preempt mod_unload modversions 
+PASS: apt brought the compiler, and DKMS built virtax's host module for 7.4.0-mangrove

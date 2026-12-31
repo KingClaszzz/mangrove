@@ -1,0 +1,65 @@
+$ sudo grep version /var/lib/mangrove/virtax/cluster.toml; dkms status
+version = "0.1.27"
+virtax-host/0.1.27, 7.0.0-1015-aws, x86_64: installed
+virtax-host/0.1.27, 7.0.0-1021-aws, x86_64: installed
+virtax-host/0.1.27, 7.4.0-mangrove, x86_64: installed
+$ sudo VIRTAX=0.1.28 ./mangrove up     # 2026-12-31T04:38:38Z, kernel 7.4.0-mangrove
+This server runs on Mangrove: it has /dev/kvm, in software.
+The kernel is good, and is kept.
+The cluster on this server is of virtax 0.1.27, and up leaves it so. VIRTAX=0.1.28 is for a new cluster.
+Installing virtax-install 0.1.27 (linux-x86_64)...
+Installed virtax-install 0.1.27 to /var/lib/mangrove/virtax/virtax-install
+
+This script checks the program against the release's SHA256SUMS only. To check where it was built too, with the GitHub CLI:
+  curl -fsSLO https://storage.googleapis.com/virtax-releases/releases/0.1.27/virtax-install-linux-x86_64
+  gh attestation verify virtax-install-linux-x86_64 --repo boxd-sh/virtax --signer-workflow boxd-sh/virtax/.github/workflows/release.yml --source-ref refs/heads/main
+
+Write a starter cluster file beside it with:
+  /var/lib/mangrove/virtax/virtax-install init
+Installing vx 0.1.27 (linux-x86_64)...
+Installed vx to /usr/local/bin/vx
+
+This script checks the archive against the release's SHA256SUMS only. To check where it was built too, with the GitHub CLI:
+  curl -fsSLO https://storage.googleapis.com/virtax-releases/releases/0.1.27/vx-linux-x86_64.tar.gz
+  gh attestation verify vx-linux-x86_64.tar.gz --repo boxd-sh/virtax --signer-workflow boxd-sh/virtax/.github/workflows/release.yml --source-ref refs/heads/main
+
+Enable shell completions with:
+  vx completion --help
+virtax-install: the cluster file is cluster.toml, and its state is in ./.virtax-state
+virtax-install: target release 0.1.27 (the host module built on each worker from virtax-host-dkms_0.1.27_all.deb)
+virtax-install: running preflight checks over SSH...
+  ok: ctl-0 (root@127.0.0.1)
+  ok: ingress-0 (root@127.0.0.1)
+  ok: worker-0 (root@127.0.0.1)
+  warning: root@127.0.0.1: the host forwards nothing unless a rule lets it (iptables' FORWARD policy is DROP, as Docker or ufw sets it, and FORWARD, or the DOCKER-USER it jumps to, has no rule of the two below's shapes letting 10.128.0.0/10 out and back before anything that may drop them), so machines reach nothing outside; let them, in Docker's chain for the host's own rules: iptables -I DOCKER-USER -s 10.128.0.0/10 -j ACCEPT; iptables -I DOCKER-USER -d 10.128.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT. Rules added so are gone at the host's next start unless kept (iptables-persistent, or the firewall's own files)
+virtax-install: every node is on one host, a single node: each takes an address of its own from 10.255.255.248/29 (worker 10.255.255.249, ingress 10.255.255.250, control 10.255.255.251); the API is reached at 172.31.7.230:7400
+virtax-install: control node 'ctl-0' is already up to date (release 0.1.27)
+virtax-install: connected to control plane leader ctl-0
+virtax-install: worker 'worker-0' is already up to date (release 0.1.27)
+virtax-install: ingress 'ingress-0' is already up to date (release 0.1.27)
+
+Virtax 0.1.27 is up!
+  control nodes: 1
+  joined learners: 2
+  state directory: ./.virtax-state
+  operator API key: ./.virtax-state/api-key
+  control API for callers: 172.31.7.230:7400
+  web console: http://10.255.255.251:7480
+virtax is up.
+This server runs Mangrove's kernel, and virtax is up on it. To use it, as root:
+
+  export VIRTAX_API=172.31.7.230
+  export VIRTAX_API_KEY=$(cat /var/lib/mangrove/virtax/.virtax-state/api-key)
+  vx node list
+
+This server's firewall drops what it forwards (Docker or ufw sets that), so machines reach nothing outside yet.
+Let them through:
+
+  iptables -I DOCKER-USER -s 10.128.0.0/10 -j ACCEPT
+  iptables -I DOCKER-USER -d 10.128.0.0/10 -m conntrack --ctstate RELATED,ESTABLISHED -j ACCEPT
+(exit 0) 04:38:44
+$ sudo grep version /var/lib/mangrove/virtax/cluster.toml; dkms status
+version = "0.1.27"
+virtax-host/0.1.27, 7.0.0-1015-aws, x86_64: installed
+virtax-host/0.1.27, 7.0.0-1021-aws, x86_64: installed
+virtax-host/0.1.27, 7.4.0-mangrove, x86_64: installed
