@@ -1,0 +1,31 @@
+$ vx node list
+NAME       KIND     ARCHITECTURE  ADDRESS         MEMBERSHIP  PLACEMENT  HEALTH  BUILD             RULES
+ctl-0      control  x86-64        10.255.255.251                                 dba406df9d07b3d9  5-16
+ingress-0  ingress  x86-64        10.255.255.250  serving                alive   dba406df9d07b3d9  5-16
+worker-0   worker   x86-64        10.255.255.249  serving     included   alive   dba406df9d07b3d9  5-16
+$ tests/saved put     # 2027-01-01T10:26:21Z
+│ Creating machine mch_2f24159c148d122df871
+10:26:27 ok: machine plain is mch_2f24159c148d122df871
+│ Waiting for the disk dsk_13db78052314bb45b417…
+│ Creating machine mch_fcb841dec386ffaf3616
+10:26:30 ok: machine spare is mch_fcb841dec386ffaf3616
+│ Waiting for the disk dsk_be5e76a8468f84637edd…
+│ Creating machine mch_ba52bda00fd2c5dcec4a
+10:26:33 ok: machine cs is mch_ba52bda00fd2c5dcec4a
+10:26:35 ok: a 32-bit program runs in cs
+│ Waiting for the disk dsk_989e6d8e33a49140826e…
+│ Creating machine mch_c84d4eae9f85cd00772d
+10:26:39 ok: machine tls is mch_c84d4eae9f85cd00772d
+10:26:41 ok: a 32-bit program runs in tls
+10:26:41 ok: plain is hibernated, in 337 ms
+10:26:42 ok: spare is hibernated, in 710 ms
+10:26:43 ok: cs is hibernated, in 965 ms
+10:26:44 ok: tls is hibernated, in 956 ms
+10:26:44 PASS
+$ vx machine list
+ID                        NAME         KIND  PHASE       CPUS  MEMORY  WORKER
+mch_2f24159c148d122df871  saved-plain  oci   hibernated  1     1 GiB
+mch_fcb841dec386ffaf3616  saved-spare  oci   hibernated  4     1 GiB
+mch_ba52bda00fd2c5dcec4a  saved-cs     oci   hibernated  1     1 GiB
+mch_c84d4eae9f85cd00772d  saved-tls    oci   hibernated  1     1 GiB
+$ sudo systemctl reboot     # 2027-01-01T10:26:44Z

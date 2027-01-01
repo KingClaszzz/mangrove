@@ -1,0 +1,25 @@
+$ uptime -s; uname -r     # 2027-01-01T10:27:51Z
+2027-01-01 10:26:54
+7.4.0-mangrove
+$ sudo grep version /var/lib/mangrove/virtax/cluster.toml
+version = "0.1.30"
+$ vx machine list
+ID                        NAME         KIND  PHASE       CPUS  MEMORY  WORKER
+mch_2f24159c148d122df871  saved-plain  oci   hibernated  1     1 GiB
+mch_fcb841dec386ffaf3616  saved-spare  oci   hibernated  4     1 GiB
+mch_ba52bda00fd2c5dcec4a  saved-cs     oci   hibernated  1     1 GiB
+mch_c84d4eae9f85cd00772d  saved-tls    oci   hibernated  1     1 GiB
+$ tests/saved wake
+10:27:51 the server was restarted since put, 67 s ago; kernel 7.4.0-mangrove then, 7.4.0-mangrove now
+10:27:51 ok: plain wakes, in 193 ms
+10:27:54 ok: plain: the note is kept and the counter goes on (16 -> 19)
+10:27:54 ok: spare wakes, in 137 ms
+10:27:57 ok: spare: the note is kept and the counter goes on (13 -> 16)
+10:27:57 ok: spare: the processors it got right before it was hibernated are started now (online 0-3)
+10:27:58 ok: cs wakes, in 139 ms
+10:28:01 ok: cs: the note is kept and the counter goes on (11 -> 14)
+10:28:03 ok: cs: its 32-bit program runs on (67 -> 79 dots)
+10:28:03 ok: tls wakes, in 151 ms
+10:28:06 ok: tls: the note is kept and the counter goes on (7 -> 10)
+10:28:08 ok: tls: its 32-bit program runs on (28 -> 37 dots)
+10:28:08 PASS

@@ -1,0 +1,57 @@
+virtax 0.1.30, 2027-01-01T10:10:30Z
+segments of the pool free, no machine yet: 1024
+│ Waiting for the disk dsk_b66eca4c77a74888d9ad…
+│ Creating machine mch_4a4d8870c99288314d4c
+10:10:39 ok: machine plain is mch_4a4d8870c99288314d4c
+│ Waiting for the disk dsk_4cb4349181adba713c53…
+│ Creating machine mch_9884b0fe6d92f996a844
+10:10:42 ok: machine spare is mch_9884b0fe6d92f996a844
+│ Waiting for the disk dsk_3892b68b906cae23d1ba…
+│ Creating machine mch_cb90ca707d67c7d13f47
+10:10:45 ok: machine cs is mch_cb90ca707d67c7d13f47
+10:10:47 ok: a 32-bit program runs in cs
+│ Waiting for the disk dsk_48bb7e7a72b024cff519…
+│ Creating machine mch_740c888ebcaf4aafefaf
+10:10:51 ok: machine tls is mch_740c888ebcaf4aafefaf
+10:10:53 ok: a 32-bit program runs in tls
+10:10:53 ok: plain is hibernated, in 569 ms
+10:10:54 ok: spare is hibernated, in 496 ms
+10:10:55 ok: cs is hibernated, in 944 ms
+10:10:56 ok: tls is hibernated, in 957 ms
+10:10:56 PASS
+(put: exit 0)
+10:10:56 the server was not restarted since put, 0 s ago; kernel 7.4.0-mangrove
+10:10:56 ok: plain wakes, in 88 ms
+10:10:59 ok: plain: the note is kept and the counter goes on (16 -> 19)
+10:10:59 ok: spare wakes, in 75 ms
+10:11:02 ok: spare: the note is kept and the counter goes on (14 -> 17)
+10:11:02 ok: spare: the processors it got right before it was hibernated are started now (online 0-3)
+10:11:02 ok: cs wakes, in 80 ms
+10:11:05 ok: cs: the note is kept and the counter goes on (11 -> 14)
+10:11:07 ok: cs: its 32-bit program runs on (67 -> 79 dots)
+10:11:07 ok: tls wakes, in 90 ms
+10:11:11 ok: tls: the note is kept and the counter goes on (7 -> 10)
+10:11:13 ok: tls: its 32-bit program runs on (28 -> 37 dots)
+10:11:13 PASS
+(wake: exit 0)
+segments free after put and wake, one hibernation of each machine: 1002
+10:14:18 round 10 of 10, 0 failed, 56.6 GiB of the pool free
+figure: hibernate_ms_median 209
+figure: hibernate_ms_p95 252
+figure: hibernate_ms_most 260
+figure: wake_ms_median 117
+figure: wake_ms_p95 149
+figure: wake_ms_most 155
+figure: rounds 40
+figure: rounds_good 40
+10:14:18 PASS
+(rounds: exit 0)
+segments free after 10 rounds more, 40 hibernations: 906
+ID                        NAME         KIND  PHASE    CPUS  MEMORY  WORKER
+mch_4a4d8870c99288314d4c  saved-plain  oci   running  1     1 GiB   worker-0
+mch_9884b0fe6d92f996a844  saved-spare  oci   running  4     1 GiB   worker-0
+mch_cb90ca707d67c7d13f47  saved-cs     oci   running  1     1 GiB   worker-0
+mch_740c888ebcaf4aafefaf  saved-tls    oci   running  1     1 GiB   worker-0
+10:14:59 PASS
+(clear: exit 0)
+segments free after clear: 1024

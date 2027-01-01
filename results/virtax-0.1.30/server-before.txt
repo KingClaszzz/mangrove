@@ -1,0 +1,16 @@
+== 10:23:18 kernel 7.0.0-1015-aws; down, second stage
+Mangrove is off this server. virtax's files and the machines' disks are still here, and mangrove up brings them back.
+(exit 0)
+== what is left
+no package of Mangrove, virtax or dkms
+  ls: cannot access '/usr/share/mangrove': No such file or directory
+  ls: cannot access '/usr/share/virtax': No such file or directory
+  ls: cannot access '/usr/local/sbin/mangrove': No such file or directory
+  ls: cannot access '/var/lib/mangrove': No such file or directory
+  ls: cannot access '/var/lib/virtax': No such file or directory
+  ls: cannot access '/dev/kvm': No such file or directory
+  ls: cannot access '/etc/systemd/system/mangrove-up.service': No such file or directory
+virtax units: 0
+7e0baa8 Name the second cause virtax found
+This server has no KVM. virtax can run on it with Mangrove.
+(check: exit 0)

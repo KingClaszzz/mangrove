@@ -54,6 +54,10 @@ first figure of the table: 906 segments, from 1002 before the rounds. Removing t
 virtax 0.1.29 does the same as well: the same ten rounds on the day it came out went from 1002 free segments to
 906, and removing the machines gave all 1024 back ([`../virtax-0.1.29/rounds.txt`](../virtax-0.1.29/rounds.txt)).
 
+So does virtax 0.1.30, on 1 January 2027, the day it came out: 1002 free segments before the ten rounds, 906
+after them, and all 1024 back once the machines were removed
+([`../virtax-0.1.30/rounds.txt`](../virtax-0.1.30/rounds.txt)).
+
 virtax knows this one. Its [issue 3053](https://github.com/boxd-sh/virtax/issues/3053) was opened for captures:
 a disk's frozen layers that hold data are never merged. The figures above, for hibernation, are in a comment
 there. virtax answered on 31 December that hibernation alone is the same fault, and that a mend is being written.

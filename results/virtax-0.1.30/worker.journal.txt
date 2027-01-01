@@ -1,0 +1,11 @@
+$ uname -r
+7.4.0-mangrove
+$ sudo journalctl --since "2027-01-01 10:23:20" --until "2027-01-01 10:26:00" -o short-iso | grep "VIRTAX=0\.1\.30\|--version 0\.1\.30\|refused a program"
+2027-01-01T10:23:28+00:00 quince sudo[3860]:   doppel : TTY=pts/0 ; PWD=/home/doppel/judge/mangrove ; USER=root ; ENV=VIRTAX=0.1.30 ; COMMAND=./mangrove up
+2027-01-01T10:24:08+00:00 quince sudo[2139]:     root : PWD=/root ; USER=root ; COMMAND=/usr/bin/bash -s -- --role control --base-url https://storage.googleapis.com/virtax-releases --version 0.1.30 --restart virtax-control.service --restart virtax-console.service
+2027-01-01T10:24:17+00:00 quince sudo[2873]:     root : PWD=/root ; USER=root ; COMMAND=/usr/bin/bash -s -- --role worker --base-url https://storage.googleapis.com/virtax-releases --version 0.1.30 --restart virtax-storage.service --restart virtax-worker.service
+2027-01-01T10:25:25+00:00 quince sudo[7952]:     root : PWD=/root ; USER=root ; COMMAND=/usr/bin/bash -s -- --role ingress --base-url https://storage.googleapis.com/virtax-releases --version 0.1.30 --restart virtax-ingress.service
+$ sudo journalctl --since "2027-01-01 10:23:20" --until "2027-01-01 10:28:30" -u "virtax*" | wc -l
+2185
+$ sudo journalctl --since "2027-01-01 10:23:20" --until "2027-01-01 10:28:30" -u "virtax*" | grep -c "refused a program"
+0

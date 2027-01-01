@@ -109,13 +109,18 @@ const gen = {};
   rows.push(ln(one(log, /^PASS$/, 'the proof'), { kind: 'mark' }));
   gen.proof = rows.join('');
   gen['n-proof'] = String(log.filter((l) => / ok: /.test(l)).length);
-  // virtax's own three figures are medians, so ours are too: the middle of every run of the proof that results/ holds.
+  // virtax's own three figures are medians, so ours are too: the middle of the runs of the proof of 30 and
+  // 31 December. The runs with 0.1.30 came after those figures were out, and count as logs only.
   const runs = ['results/proof-0.1.27/log.txt', 'results/release/proof.txt', 'results/up-31-dec/proof.txt',
     ...[1, 2, 3, 4].map((n) => `results/virtax-0.1.28/proof-${n}.txt`),
     ...[1, 2].map((n) => `results/virtax-0.1.29/proof-${n}.txt`)];
   const word = { 3: 'three', 5: 'five', 7: 'seven', 9: 'nine' }[runs.length];
   if (!word) throw new Error('the middle of ' + runs.length + ' runs has no single run in it');
   gen['n-runs'] = word;
+  const later = [1, 2].map((n) => `results/virtax-0.1.30/proof-${n}.txt`);
+  for (const file of later) one(lines(file), /^PASS$/, file);
+  gen['n-logs'] = { 11: 'eleven' }[runs.length + later.length];
+  if (!gen['n-logs']) throw new Error('no word for the number of logs');
   const figure = (name) => runs.map((file) => Number(/ (\S+)$/.exec(one(lines(file), new RegExp(`^figure: ${name} `), file))[1]))
     .sort((x, y) => x - y)[(runs.length - 1) / 2];
   gen['n-boot'] = (figure('cold_boot_ms') / 1000).toFixed(2);
