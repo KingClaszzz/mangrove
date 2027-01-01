@@ -218,7 +218,9 @@ its maintainers answered all three on 31 December.
 - **Each hibernation keeps 128 MiB of the storage pool**
   ([issue 3053](https://github.com/boxd-sh/virtax/issues/3053), which someone else had opened for captures). Our
   figures for hibernation alone are in a comment there. virtax answered that this is "a fault in the main use,
-  not an edge", and is writing the mend.
+  not an edge", and is building the merge of a disk's layers that mends it. Making a test of our loop, it found a
+  second cause as well: the worker's own count kept one place of the pool for each hibernation. That one had been
+  in virtax since 0.1.11 and is mended in [#3208](https://github.com/boxd-sh/virtax/pull/3208).
 
 No release has these mends yet, so the first and the third are still under [Limits](#limits).
 

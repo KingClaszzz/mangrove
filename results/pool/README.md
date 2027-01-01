@@ -57,6 +57,9 @@ virtax 0.1.29 does the same as well: the same ten rounds on the day it came out 
 virtax knows this one. Its [issue 3053](https://github.com/boxd-sh/virtax/issues/3053) was opened for captures:
 a disk's frozen layers that hold data are never merged. The figures above, for hibernation, are in a comment
 there. virtax answered on 31 December that hibernation alone is the same fault, and that a mend is being written.
+Later that day it wrote that a test of this loop had shown it a second cause: the worker's own count kept one
+place of the pool for each hibernation, in virtax since 0.1.11 and mended in its
+[#3208](https://github.com/boxd-sh/virtax/pull/3208). It says this is likely part of what ended the soak here.
 
 ## What we think it is
 
