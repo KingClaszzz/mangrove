@@ -1,0 +1,30 @@
+virtax 0.1.30, kernel 7.4.0-mangrove, 2027-01-01T10:28:32Z
+segments of the pool free before the rounds, after one hibernation of each machine: 1002
+$ tests/saved rounds 130
+10:31:37 round 10 of 130, 0 failed, 56.6 GiB of the pool free
+10:34:43 round 20 of 130, 0 failed, 52.1 GiB of the pool free
+10:37:50 round 30 of 130, 0 failed, 46.1 GiB of the pool free
+10:40:59 round 40 of 130, 0 failed, 41.6 GiB of the pool free
+10:44:09 round 50 of 130, 0 failed, 37.1 GiB of the pool free
+10:47:17 round 60 of 130, 0 failed, 31.1 GiB of the pool free
+10:50:25 round 70 of 130, 0 failed, 26.6 GiB of the pool free
+10:53:35 round 80 of 130, 0 failed, 22.1 GiB of the pool free
+10:56:45 round 90 of 130, 0 failed, 16.1 GiB of the pool free
+10:59:42 FAILED: round 94: plain is not hibernated: Hibernating machine mch_2f24159c148d122df871 Waiting for: its disk waits for room in the pool, which has 15.5 GiB free for the worker worker-0, under the 16 GiB it keeps for new disks, points and memory Waiting for: its hibernation waits: it is not held still while a disk of it waits for room in the
+figure: hibernate_ms_median 236
+figure: hibernate_ms_p95 281
+figure: hibernate_ms_most 299
+figure: wake_ms_median 145
+figure: wake_ms_p95 189
+figure: wake_ms_most 214
+figure: rounds 372
+figure: rounds_good 372
+10:59:42 FAIL (1)
+(rounds: exit 1)
+segments free after the rounds: 248
+ID                        NAME         KIND  PHASE                 CPUS  MEMORY  WORKER
+mch_2f24159c148d122df871  saved-plain  oci   running → hibernated  1     1 GiB   worker-0
+mch_fcb841dec386ffaf3616  saved-spare  oci   running               4     1 GiB   worker-0
+mch_ba52bda00fd2c5dcec4a  saved-cs     oci   running               1     1 GiB   worker-0
+mch_c84d4eae9f85cd00772d  saved-tls    oci   running               1     1 GiB   worker-0
+2027-01-01T10:59:42Z end

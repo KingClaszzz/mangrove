@@ -65,6 +65,13 @@ Later that day it wrote that a test of this loop had shown it a second cause: th
 place of the pool for each hibernation, in virtax since 0.1.11 and mended in its
 [#3208](https://github.com/boxd-sh/virtax/pull/3208). It says this is likely part of what ended the soak here.
 
+virtax 0.1.30 has that mend, and the long soak was run again on it on 1 January 2027: `tests/saved rounds 130`
+after `put` and `wake`, on a cluster that `mangrove up` had made from nothing. 93 rounds went through, 372
+hibernations and wakes, all good, with the free room of the table above after every ten of them. In round 94 the
+first hibernation waited with the same words, `its disk waits for room in the pool, which has 15.5 GiB free for
+the worker worker-0, under the 16 GiB it keeps` ([`../virtax-0.1.30/soak.txt`](../virtax-0.1.30/soak.txt)). That
+is one round later than with 0.1.27.
+
 ## What we think it is
 
 This part is a reading of virtax's source at v0.1.27. virtax's answer in issue 3053 describes it the same way: a

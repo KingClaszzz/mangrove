@@ -230,8 +230,8 @@ on 1 January, and those two issues are closed.
   not an edge", and is building the merge of a disk's layers that mends it. Making a test of our loop, it found a
   second cause as well: the worker's own count kept one place of the pool for each hibernation. That one had been
   in virtax since 0.1.11 and is mended in [#3208](https://github.com/boxd-sh/virtax/pull/3208), which is in 0.1.30
-  too. The merge of a disk's layers is not in a release yet, and ten rounds on 0.1.30 keep the same room as
-  before ([log](results/virtax-0.1.30/rounds.txt)).
+  too. The merge of a disk's layers is not in a release yet, and on 0.1.30 the pool fills as before: the long
+  soak ends in its 94th round, one later than it did ([log](results/virtax-0.1.30/soak.txt)).
 
 So the third is still under [Limits](#limits).
 
@@ -296,9 +296,9 @@ The tests need `jq` and `gcc` on the server; `tests/proof` needs `git` and `go` 
   and so for 0.1.28, 0.1.29 and 0.1.30, which ship the module of 0.1.27 again. On a release with another module
   the worker refuses to start, with a clear line.
 - On 0.1.28 and on 0.1.30 only the install, the release proof, the restart with four hibernated machines and ten
-  rounds of the soak were run. On 0.1.29 only an install on a server that already ran Mangrove's kernel, the
-  release proof and ten rounds of the soak. The 80 rounds, the 20 restarts, the costs and the six faults are from
-  0.1.27.
+  rounds of the soak were run, and on 0.1.30 the soak until the pool was full. On 0.1.29 only an install on a
+  server that already ran Mangrove's kernel, the release proof and ten rounds of the soak. The 80 rounds, the 20
+  restarts, the costs and the six faults are from 0.1.27.
 
 ## What is new
 
