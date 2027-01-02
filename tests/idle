@@ -1,0 +1,95 @@
+#!/bin/bash
+# Machines that are left alone, and how many of them stop by themselves.
+#
+#   tests/idle [SERIES [MINUTES]]   makes 22 machines, leaves them alone for MINUTES (5), says what became of
+#                                   them and removes them; SERIES times (1). IDLE_MACHINES=5 for fewer,
+#                                   IDLE_IMAGE=... for busybox from another registry than Docker Hub
+#
+# The machines are the ones of virtax's issue 3000: busybox 1.37, one processor, 256 MiB, 64 MiB of random data in
+# /dev/shm, and a shell loop that counts five times a second. On an AWS m7i-flex.large with nested virtualization
+# 4 to 6 of the 22 stop by themselves within five minutes, for a cause that is under virtax:
+# https://github.com/boxd-sh/virtax/issues/3000
+#
+# That happens there when the threads of the machines' processors change CPU, so it also says how often they did.
+#
+# It needs vx and jq, the cluster's VIRTAX_API and VIRTAX_API_KEY in the environment, as "mangrove status" prints
+# them, and sudo to read how often the threads moved.
+set -uo pipefail
+
+series=${1:-1}
+minutes=${2:-5}
+count=${IDLE_MACHINES:-22}
+image=${IDLE_IMAGE:-docker.io/library/busybox:1.37}
+failures=0
+err=$(mktemp)
+trap 'unlink "$err"' EXIT
+
+say() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*"; }
+in_m() { timeout 30 vx machine exec "$1" -- sh -c "$2" </dev/null 2>/dev/null; }
+
+for tool in vx jq; do
+	command -v $tool >/dev/null || { echo "idle: $tool is not here" >&2; exit 2; }
+done
+
+work='head -c 67108864 /dev/urandom >/dev/shm/data
+sha256sum /dev/shm/data >/dev/shm/sum
+i=0
+while true; do i=$((i+1)); echo $i >/dev/shm/count; sleep 0.2; done'
+
+# The times that the threads of the machines' processors were moved to another CPU, all together.
+moves() {
+	sudo sh -c 'for c in /proc/[0-9]*/task/[0-9]*/comm; do
+		case "$(cat "$c" 2>/dev/null)" in virtax-cpu-*) cat "${c%comm}sched" 2>/dev/null ;; esac
+	done' | awk '/nr_migrations/ { n += $3 } END { print n + 0 }'
+}
+
+one() {
+	local n id disk ids=() first=() runs=0 counts=0 whole=0 before after now
+	for n in $(seq "$count"); do
+		id=
+		disk=$(vx --json disk copy "$base" --name "idle-$n" 2>"$err" | jq -r '.id // empty')
+		[ -n "$disk" ] && vx disk wait "$disk" >/dev/null 2>"$err" &&
+			id=$(vx --json machine create "$disk" --name "idle-$n" --cpus 1 --memory 256M --wait -- sh -c "$work" 2>"$err" | jq -r '.id // empty')
+		[ -n "$disk" ] && [ -n "$id" ] || { say "FAILED: machine $n is not made: $(tail -n 1 "$err")"; failures=$((failures + 1)); continue; }
+		ids+=("$id")
+	done
+	for id in "${ids[@]}"; do
+		for _ in $(seq 30); do now=$(in_m "$id" 'cat /dev/shm/count') && [ -n "$now" ] && break; sleep 1; done
+		first+=("${now:-0}")
+	done
+	before=$(moves)
+	say "series $1 of $series: ${#ids[@]} machines run and count; they are left alone for $minutes minutes"
+	sleep $((minutes * 60))
+	after=$(moves)
+	for n in "${!ids[@]}"; do
+		id=${ids[$n]}
+		if [ "$(vx --json machine get "$id" | jq -r .phase)" = running ]; then
+			runs=$((runs + 1))
+		else
+			say "machine $id does not run any more:"
+			vx machine get "$id" | grep -iE 'phase|called off'
+		fi
+		now=$(in_m "$id" 'cat /dev/shm/count')
+		[ "${now:-0}" -gt "${first[$n]}" ] && counts=$((counts + 1))
+		in_m "$id" 'sha256sum -c -s /dev/shm/sum' && whole=$((whole + 1))
+	done
+	say "series $1 of $series: $((count - runs)) of $count stopped by themselves; $counts count on, $whole have their data as it was; the processors' threads changed CPU $((after - before)) times"
+	[ "$runs" = "$count" ] && [ "$counts" = "$count" ] && [ "$whole" = "$count" ] || failures=$((failures + 1))
+	for id in "${ids[@]}"; do timeout 60 vx machine stop "$id" --wait >/dev/null 2>&1 & done
+	wait
+	for id in "${ids[@]}"; do
+		timeout 60 vx machine remove "$id" --disks all >/dev/null 2>&1 || say "machine $id is not removed"
+	done
+}
+
+say "$(uname -r), $(nproc) CPUs, $(vx version 2>/dev/null | head -n 1) The machines run $image."
+# One download, and a copy for each machine: Docker Hub gives an address only so many downloads in six hours.
+base=$(vx --json disk from-image "$image" --architecture x86-64 --name idle-base 2>"$err" | jq -r '.id // empty')
+if [ -z "$base" ] || ! timeout 120 vx disk wait "$base" >/dev/null 2>"$err"; then
+	say "FAILED: no disk from $image: $(vx --json disk get "$base" 2>"$err" | jq -r '.waiting // empty')$(tail -n 1 "$err")"
+	[ -z "$base" ] || vx disk remove "$base" >/dev/null 2>&1
+	exit 1
+fi
+for s in $(seq "$series"); do one "$s"; done
+vx disk remove "$base" >/dev/null 2>&1 || say "the disk $base is not removed"
+if [ "$failures" -eq 0 ]; then say "PASS"; else say "FAIL ($failures)"; exit 1; fi

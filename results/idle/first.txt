@@ -1,0 +1,7 @@
+15:15:21 7.4.0-mangrove, 4 CPUs, vx 0.1.27, built from 8b14ca6b60289398feee5ab58a68d2617f6577f2.
+15:16:02 series 1 of 5: 22 machines run and count; they are left alone for 5 minutes
+15:21:05 series 1 of 5: 0 of 22 stopped by themselves; 22 count on, 22 have their data as it was; the processors' threads changed CPU 44624 times
+15:21:58 series 2 of 5: 22 machines run and count; they are left alone for 5 minutes
+15:27:01 series 2 of 5: 0 of 22 stopped by themselves; 22 count on, 22 have their data as it was; the processors' threads changed CPU 49546 times
+15:27:53 series 3 of 5: 22 machines run and count; they are left alone for 5 minutes
+15:32:56 series 3 of 5: 0 of 22 stopped by themselves; 22 count on, 22 have their data as it was; the processors' threads changed CPU 55004 times

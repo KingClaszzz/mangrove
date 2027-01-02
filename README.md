@@ -3,10 +3,11 @@
 virtax on servers that have no KVM.
 
 virtax needs `/dev/kvm`. On AWS its guide says ["Use a metal instance for each worker"](https://docs.virtax.dev/setup/install/aws),
-and metal starts at $2.18 an hour, or $3.89 with an x86-64 CPU. The Intel types that AWS
-[lets nest](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/amazon-ec2-nested-virtualization.html) are, in the
-same guide, "not a setup we test". Every other instance has no KVM at all: all of the AMD ones, all of the
-Graviton ones, the older Intel ones, and any other virtual server whose provider does not pass virtualization on.
+and metal starts at $2.18 an hour, or $3.89 with an x86-64 CPU. On the Intel types that AWS
+[lets nest](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/amazon-ec2-nested-virtualization.html), the same
+guide says, "machines can stop by themselves within minutes". Every other instance has no KVM at all: all of the
+AMD ones, all of the Graviton ones, the older Intel ones, and any other virtual server whose provider does not pass
+virtualization on.
 
 Where the CPU is x86-64, Mangrove gives such a server a `/dev/kvm` that is made in software (PVM), and then installs
 virtax on it with virtax's own installer. Nothing of virtax is changed: the release, its binaries and `vx` are the
@@ -28,6 +29,23 @@ This server runs Mangrove's kernel, and virtax is up on it. To use it, as root:
   export VIRTAX_API_KEY=$(cat /var/lib/mangrove/virtax/.virtax-state/api-key)
   vx node list
 ```
+
+## For the judges
+
+The hackathon asks what an entry does with virtax, how hard the problem is and how well it is built.
+
+- **What it does with virtax.** It runs virtax, unchanged, on a server where virtax's own installer stops with
+  `/dev/kvm is missing on worker host` ([log](results/refusal/refusal.txt)). virtax's release proof passes there
+  with each release from 0.1.27 to 0.1.30: 38 checks, none failed
+  ([eleven runs](results/README.md#the-runs-of-the-proof)).
+- **How hard the problem is.** PVM as it is published boots a machine, but none of four hibernated ones was whole
+  after a restart of the server. Seven faults in PVM and in KVM's shadow paging were found and mended
+  ([what had to be fixed](#what-had-to-be-fixed)). Five of the patches were each left out alone, to show what breaks
+  without them ([the runs](results/faults)).
+- **How well it is built.** All 320 hibernations and wakes of the soak were good, and so were all 80 wakes after 20
+  restarts of the server ([logs](results/soak)). A new kernel is on trial first, and the server goes back by itself
+  when the trial fails ([logs](results/fallback)). Three faults of virtax found on the way are on its tracker, and
+  two of them are mended in 0.1.30 ([reports](#found-in-virtax-and-reported)).
 
 ## What it does, with the numbers
 
@@ -55,6 +73,16 @@ logs of everything below are in [`results/`](results).
   ([rounds](results/soak/rounds.log), [restarts](results/soak/restarts.log)) A longer run before it ended at its
   369th hibernation with virtax's storage pool full, which is not a matter of PVM:
   [`results/pool`](results/pool).
+- **Machines that are left alone keep running.** On the Intel instances that AWS lets nest, 4, 5 and 6 of 22 idle
+  machines stopped by themselves within five minutes when virtax's maintainers tried it
+  ([issue 3000](https://github.com/boxd-sh/virtax/issues/3000)). Their guide names the fault, says that it comes
+  from under the instance and not from virtax, and advises to run fewer machines there or to keep each processor
+  thread of a machine on one CPU. [`tests/idle`](tests/idle) makes the same 22 machines here. In five series of
+  five minutes none stopped, and each of the 22 counted on and had its 64 MiB of data as it was, every time.
+  Nothing was pinned: the server moved their processor threads to another CPU 74,513 to 99,190 times a series.
+  ([log](results/idle/idle.txt)) PVM does not use the CPU's virtualization, so it makes no entry that something
+  under the instance could refuse. The test server is an AMD one with no nesting, so this is not the same hardware
+  with and without Mangrove. It says that Mangrove brings no such fault of its own.
 - **It runs the releases of virtax that came out afterwards.** virtax 0.1.28 was published on 30 December, after
   the runs above, 0.1.29 on 31 December and 0.1.30 on 1 January. The guest module each of them ships is the one of
   0.1.27, byte for byte, so this release of Mangrove runs them with nothing built again.
@@ -246,6 +274,9 @@ So the third is still under [Limits](#limits).
   a 32-bit program, a 32-bit program with thread-local storage), hibernates them, and wakes them after a restart of
   the server. `rounds N` hibernates and wakes them N times and keeps the time of each. `restarts N` restarts the
   server N times with the machines hibernated.
+- [`tests/idle`](tests/idle) makes the 22 machines of virtax's issue 3000, leaves them alone for five minutes, and
+  says how many stopped by themselves, how many still count and how many have their data as it was, with the times
+  the server moved their processor threads to another CPU meanwhile.
 - [`tests/fallback`](tests/fallback) stages a trial that fails, in two ways: the kernel comes up without
   `/dev/kvm`, or it panics as it boots. After either, `mangrove up` leaves the server on the kernel it had.
 - [`tests/cost`](tests/cost) runs one program on the server itself and in a machine and says how many times more
