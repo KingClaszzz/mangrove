@@ -56,7 +56,8 @@ make() {
 	local name=$1 disk id
 	shift
 	disk=$(vx --json disk from-image "$image" --architecture x86-64 --name "saved-$name" | jq -r '.id // empty')
-	[ -n "$disk" ] && vx disk wait "$disk" >/dev/null || { failed "no disk for $name"; return 1; }
+	[ -n "$disk" ] && timeout 120 vx disk wait "$disk" >/dev/null 2>&1 ||
+		{ failed "no disk for $name: $(vx --json disk get "$disk" 2>/dev/null | jq -r '.waiting // empty')"; return 1; }
 	id=$(vx --json machine create "$disk" --name "saved-$name" "$@" --wait -- httpd -f -p 8080 | jq -r '.id // empty')
 	[ -n "$id" ] || { failed "no machine $name"; return 1; }
 	echo "$id" >"$state/$name"

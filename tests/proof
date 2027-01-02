@@ -1,7 +1,8 @@
 #!/bin/bash
 # virtax's own release proof, on one server.
 #
-#   tests/proof [--replace] [--dry-run]       VIRTAX=0.1.27 for another release
+#   tests/proof [--replace] [--dry-run]       VIRTAX=0.1.27 for another release,
+#                                             PROOF_IMAGE=... for busybox from another registry than Docker Hub
 #
 # The proof is installer/try/hosts-proof of virtax's repository, as its nightly
 # runs it for one host. It installs the release on this server, makes machines,
@@ -66,7 +67,8 @@ if [ -z "${CALLER:-}" ]; then
 	trap undo EXIT
 	sudo "$here/caller" up
 	echo "kernel $(uname -r), virtax $virtax, machines in $block"
-	sudo "$here/caller" run env REPLACE="$replace" ADDRESSES="$block" VIRTAX="$virtax" PROOF_STATE="$state" "$here/proof" "$@"
+	sudo "$here/caller" run env REPLACE="$replace" ADDRESSES="$block" VIRTAX="$virtax" PROOF_STATE="$state" \
+		PROOF_IMAGE="${PROOF_IMAGE:-}" "$here/proof" "$@"
 	exit
 fi
 
@@ -82,6 +84,7 @@ PROOF_USER=$USER
 PROOF_RELEASE=$virtax
 PROOF_HOST_SINGLE="$CALLED $CALLED -"
 PROOF_ADDRESSES=$ADDRESSES
+${PROOF_IMAGE:+PROOF_IMAGE=$PROOF_IMAGE}
 CONF
 cd "$state/virtax"
 [ -z "${REPLACE:-}" ] || installer/try/hosts-proof down "$state/proof.conf" SINGLE </dev/null

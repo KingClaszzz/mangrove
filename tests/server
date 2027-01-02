@@ -1,0 +1,138 @@
+#!/bin/bash
+# Mangrove from nothing on a server that has no KVM, for whoever has no such server at hand.
+#
+#   tests/server [FOLDER]   makes the server and runs Mangrove in it; the logs go to FOLDER (./server-logs).
+#                           VIRTAX=0.1.30 for another release of virtax than the one that up installs
+#
+# The server is a virtual machine that QEMU runs on this computer, from Ubuntu's own cloud image. Its CPU is this
+# computer's without svm and vmx, so it is what a cloud server is whose provider does not pass virtualization on:
+# there is no /dev/kvm in it, and nothing in it can make one with the hardware. The KVM of this computer runs that
+# one machine, and nothing in it sees that KVM.
+#
+# In it: mangrove check; sudo mangrove up, with the restart that is in it; tests/saved put, a restart of the server
+# and tests/saved wake; tests/idle; and tests/proof, which is virtax's own release proof.
+#
+# .github/workflows/server.yml runs it on GitHub's computers. Elsewhere it takes Ubuntu with a /dev/kvm that you may
+# use, 12 GB of memory and 20 GB of disk to spare, and qemu-system-x86, qemu-utils and cloud-image-utils.
+set -uo pipefail
+
+image=https://cloud-images.ubuntu.com/releases/noble/release/ubuntu-24.04-server-cloudimg-amd64.img
+here=$(cd "$(dirname "$0")/.." && pwd)
+mkdir -p "${1:-server-logs}"
+logs=$(cd "${1:-server-logs}" && pwd)
+work=$(mktemp -d)
+trap 'last_words; [ ! -e "$work/pid" ] || kill "$(cat "$work/pid")"; rm -rf "${work:?}"' EXIT
+failures=0
+
+say() { printf '%s %s\n' "$(date -u +%H:%M:%S)" "$*" | tee -a "$logs/server.txt"; }
+die() { say "FAILED: $*"; exit 1; }
+
+# COMMAND in the server.
+there() {
+	ssh -q -i "$work/key" -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 \
+		-o ServerAliveInterval=10 -o ServerAliveCountMax=3 ubuntu@127.0.0.1 "$@"
+}
+
+# Waits for COMMAND to be true in the server, N seconds at most.
+wait_for() {
+	local end=$((SECONDS + $1))
+	shift
+	until there "$@" >/dev/null 2>&1 </dev/null; do
+		[ $SECONDS -lt $end ] || return 1
+		sleep 3
+	done
+}
+
+# COMMAND in the server as a step of its own, with SECONDS to end in: NAME.txt keeps what it says.
+step() {
+	local name=$1 limit=$2 began=$SECONDS
+	shift 2
+	if timeout "$limit" ssh -q -i "$work/key" -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+		-o ServerAliveInterval=10 -o ServerAliveCountMax=3 ubuntu@127.0.0.1 "$@" 2>&1 </dev/null | tee "$logs/$name.txt"; then
+		say "ok: $name, in $((SECONDS - began)) s"
+	else
+		say "FAILED: $name, after $((SECONDS - began)) s of the $limit it had"
+		failures=$((failures + 1))
+	fi
+}
+
+# What virtax and the kernel said last, for whoever reads a run that failed.
+last_words() {
+	[ -e "$work/key" ] || return 0
+	timeout 60 ssh -q -i "$work/key" -p 2222 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o ConnectTimeout=5 \
+		ubuntu@127.0.0.1 "sudo journalctl -u 'virtax*' -n 300 --no-pager -o short-iso | sed 's/\x1b\[[0-9;]*m//g'
+		echo; sudo dmesg | tail -n 60" >"$logs/last.txt" 2>&1 </dev/null || true
+}
+
+boot_id=/proc/sys/kernel/random/boot_id
+# The machines' image. Docker Hub gives an address only so many downloads in six hours, and a computer of GitHub's
+# shares its address with others: this is Amazon's copy of Docker's own busybox.
+busybox=public.ecr.aws/docker/library/busybox:1.37
+# What "mangrove status" says to type before vx, for a shell of root.
+cluster="eval \"\$(mangrove status | grep export)\" && export SAVED_IMAGE=$busybox IDLE_IMAGE=$busybox && cd mangrove &&"
+
+for tool in qemu-system-x86_64 qemu-img cloud-localds; do
+	command -v $tool >/dev/null || die "$tool is not here"
+done
+[ -w /dev/kvm ] || die "there is no /dev/kvm here that $(id -un) may use"
+
+cd "$work" || exit
+curl -fsSLo server.img "$image" || die "no image from $image"
+sum=$(curl -fsSL "${image%/*}/SHA256SUMS" | awk -v f="*${image##*/}" '$2 == f { print $1 }')
+echo "$sum  server.img" | sha256sum -c --quiet || die "the image is not the one that Ubuntu published"
+qemu-img resize -q server.img 120G
+ssh-keygen -q -t ed25519 -N '' -f key
+cat >user-data <<-DATA
+	#cloud-config
+	users:
+	  - name: ubuntu
+	    shell: /bin/bash
+	    sudo: ALL=(ALL) NOPASSWD:ALL
+	    ssh_authorized_keys: ["$(cat key.pub)"]
+DATA
+cloud-localds seed.img user-data
+# QEMU's own name server gets another address than 10.0.2.3, which is the one that tests/caller takes.
+qemu-system-x86_64 -name server -machine q35,accel=kvm -cpu host,+invtsc,-svm,-vmx -smp "$(nproc)" -m 12G \
+	-drive file=server.img,if=virtio -drive file=seed.img,if=virtio,format=raw \
+	-nic user,model=virtio-net-pci,dns=10.0.2.53,hostfwd=tcp:127.0.0.1:2222-:22 \
+	-serial "file:$logs/console.txt" -display none -daemonize -pidfile pid || die "QEMU does not start the server"
+wait_for 600 true || die "the server does not answer"
+there 'cloud-init status --wait' >/dev/null 2>&1 </dev/null
+tar -C "$here" -cz mangrove tests | there 'mkdir -p mangrove && tar -C mangrove -xz' || die "no files in the server"
+
+step before 60 "uname -r; nproc; grep -m 1 'model name' /proc/cpuinfo
+	echo \"processors with svm or vmx: \$(grep -cwE 'svm|vmx' /proc/cpuinfo)\"; ls /dev/kvm; true"
+step check 120 'cd mangrove && ./mangrove check'
+[ $failures -eq 0 ] || die "Mangrove does not run on a server with this computer's CPU"
+
+boot=$(there cat $boot_id </dev/null)
+began=$SECONDS
+there "cd mangrove && sudo ${VIRTAX:+VIRTAX=$VIRTAX} ./mangrove up" 2>&1 </dev/null | tee "$logs/up.txt"
+wait_for 1500 "! grep -q $boot $boot_id && sudo mangrove status | grep -qE 'virtax is up on it|its own kernel'"
+took=$((SECONDS - began))
+there 'sudo journalctl -u mangrove-up.service --no-pager -o short-iso' >"$logs/up.journal.txt" 2>&1 </dev/null
+there 'sudo mangrove status' 2>&1 </dev/null | tee "$logs/status.txt"
+grep -q 'virtax is up on it' "$logs/status.txt" || { tail -n 30 "$logs/up.journal.txt"; die "virtax is not up"; }
+say "ok: from sudo mangrove up to a running cluster in $took s, with the restart in it"
+step nodes 120 "sudo bash -c '$cluster vx version && vx node list' && uname -r && ls /dev/kvm"
+
+step tools 900 'sudo apt-get -o DPkg::Lock::Timeout=300 install -y -q jq gcc git golang-go >/dev/null'
+step put 600 "sudo bash -c '$cluster tests/saved put'"
+boot=$(there cat $boot_id </dev/null)
+there 'sudo systemctl reboot' </dev/null
+wait_for 600 "! grep -q $boot $boot_id && sudo bash -c '$cluster vx node list' | grep -qE 'worker.* alive '" ||
+	die "virtax is not back after the restart"
+step wake 300 "sudo bash -c '$cluster tests/saved wake'"
+step clear 300 "sudo bash -c '$cluster tests/saved clear'"
+step idle 900 "sudo bash -c '$cluster tests/idle'"
+step proof 2400 "cd mangrove && ${VIRTAX:+VIRTAX=$VIRTAX} PROOF_IMAGE=$busybox tests/proof --replace"
+say "virtax's own release proof: $(grep -cE '^[0-9:]{8} ok: ' "$logs/proof.txt") checks passed, $(grep -cE '^[0-9:]{8} FAILED: ' "$logs/proof.txt") failed"
+# One of its checks is a ping from a machine to 1.1.1.1. Some networks let no ping out, and Azure's, where GitHub's
+# computers are, is one. Where the server itself gets no answer either, that check says nothing about the machine.
+if [ "$(grep -E '^[0-9:]{8} FAILED: ' "$logs/proof.txt" | cut -d' ' -f3-)" = 'it does not reach the outside' ] &&
+	! there 'ping -c 2 -W 2 1.1.1.1' >/dev/null 2>&1 </dev/null; then
+	say "that one is a ping to 1.1.1.1, and this network lets none out: the server itself gets no answer either"
+	failures=$((failures - 1))
+fi
+
+if [ $failures -eq 0 ]; then say "PASS"; else say "FAIL ($failures)"; exit 1; fi

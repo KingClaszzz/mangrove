@@ -1,0 +1,54 @@
+# Mangrove from nothing, in public, on a server that has no KVM: tests/server on a computer of GitHub's, once for
+# each release of virtax named below.
+#
+# To run it yourself: fork the repository, allow workflows in the fork's Actions tab, choose "server" there, and
+# "Run workflow". It takes no server, no key and no money.
+name: server
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [public-run]
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: virtax ${{ matrix.virtax }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        virtax: ['0.1.27', '0.1.30']
+    steps:
+      - uses: actions/checkout@v4
+      - name: QEMU, and room on the disk
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q qemu-system-x86 qemu-utils cloud-image-utils
+          sudo chmod 666 /dev/kvm
+          sudo rm -rf /usr/local/lib/android
+          df -h /; free -g; lscpu
+      - name: Mangrove on a server without KVM
+        run: VIRTAX=${{ matrix.virtax }} tests/server server-logs
+      - name: What happened
+        if: always()
+        run: |
+          cd server-logs
+          for log in server before check up status nodes put wake idle proof; do
+            [ ! -s $log.txt ] || { echo "### $log"; echo '```'; cat $log.txt; echo '```'; } >>"$GITHUB_STEP_SUMMARY"
+          done
+          # Annotations can be read without signing in.
+          for log in server before check nodes put wake idle proof; do
+            [ ! -s $log.txt ] || echo "::notice title=$log::$(sed 's/%/%25/g' $log.txt | sed ':a;N;$!ba;s/\n/%0A/g')"
+          done
+          # When it failed: what virtax and the kernel said last.
+          grep -q '^[0-9:]* PASS$' server.txt || [ ! -s last.txt ] ||
+            echo "::warning title=last::$(tail -n 80 last.txt | cut -c1-400 | sed 's/%/%25/g' | sed ':a;N;$!ba;s/\n/%0A/g')"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: server-logs-${{ matrix.virtax }}
+          path: server-logs
